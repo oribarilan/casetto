@@ -91,6 +91,8 @@ struct EpisodeRow: View {
     var actions: [RowAction] = []
     /// The Inbox card: a bigger look with the description, swiped sideways by its own drag.
     var card: CardSwipe?
+    /// A long press opens a menu with the line's actions. Off where a long press must drag the row instead.
+    var menu = true
 
     var body: some View {
         // In a List, each view in this group is its own row. The line is a second row, which the List inserts
@@ -143,6 +145,13 @@ struct EpisodeRow: View {
             }
         }
         .buttonStyle(.plain)
+        // The row lifts with rounded corners, and the card with its own.
+        .contentShape(.contextMenuPreview, .rect(cornerRadius: card == nil ? 16 : 24))
+        .contextMenu {
+            if menu {
+                ForEach(lineActions) { menuItem($0) }
+            }
+        }
         .accessibilityIdentifier(identifier)
         .accessibilityHint(isOpen ? "Hides actions" : "Shows actions")
         .accessibilityActions {
@@ -200,10 +209,14 @@ struct EpisodeRow: View {
         }
     }
 
+    /// Play first, then the screen's actions. Shared files have no link to share.
+    private var lineActions: [RowAction] {
+        [playAction] + actions.filter { !($0.isShare && episode.showKey == .shared) }
+    }
+
     private var actionLine: some View {
         HStack(alignment: .top, spacing: 0) {
-            let all = [playAction] + actions.filter { !($0.isShare && episode.showKey == .shared) }
-            ForEach(Array(all.enumerated()), id: \.element.id) { index, action in
+            ForEach(Array(lineActions.enumerated()), id: \.element.id) { index, action in
                 Group {
                     actionButton(action)
                 }
@@ -212,13 +225,27 @@ struct EpisodeRow: View {
         }
     }
 
+    private func shareLink<L: View>(@ViewBuilder _ label: @escaping () -> L) -> some View {
+        ArtShareLink(
+            share: ShareText.episode(episode, showTitle: art?.title, feedURL: art?.feedURL),
+            art: art?.artworkURL.flatMap { ArtCache.kept($0, pixels: 52 * scale) },
+            label: label)
+    }
+
+    @ViewBuilder private func menuItem(_ action: RowAction) -> some View {
+        if action.isShare {
+            shareLink { Label(action.title, systemImage: action.symbol) }
+        } else {
+            Button(
+                action.title, systemImage: action.symbol, role: action.destructive ? .destructive : nil,
+                action: action.run)
+        }
+    }
+
     @ViewBuilder private func actionButton(_ action: RowAction) -> some View {
         if action.isShare {
-            ArtShareLink(
-                share: ShareText.episode(episode, showTitle: art?.title, feedURL: art?.feedURL),
-                art: art?.artworkURL.flatMap { ArtCache.kept($0, pixels: 52 * scale) }
-            ) { actionLabel(action) }
-            .buttonStyle(.borderless)
+            shareLink { actionLabel(action) }
+                .buttonStyle(.borderless)
         } else {
             Button {
                 animate(toggle)

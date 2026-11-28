@@ -147,3 +147,8 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 ## Tab taps
 
 - On the Shows tab, pull to refresh, then tap Cassy's message. The Inbox opens in the Queue tab.
+
+## Long-press menus
+
+- Press and hold a Queue row, then drag it to a new place: it moves. If it doesn't, or the menu gets in the way of the drag, turn the menu off for Queue rows (`menu: false` in `QueueView`) in a 0.9.1.
+- Press and hold the Inbox card, an Inbox row and a Shows tile: each menu opens, and the card doesn't fly off. Share from one menu: the share sheet opens.

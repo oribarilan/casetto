@@ -14,6 +14,8 @@ struct ShowsView: View {
     @State private var importingOPML = false
     @State private var importReport: OPMLImportReport?
     @State private var importError: String?
+    /// The show whose Unfollow, chosen from its tile's menu, waits for the listener to confirm.
+    @State private var unfollowing: Row?
 
     /// Your shows that match the search: every word in the title or author.
     private var matching: [Row] {
@@ -80,9 +82,58 @@ struct ShowsView: View {
             ForEach(rows, id: \.key) { show in
                 NavigationLink(value: Route.show(show.key)) { ShowTile(show: show) }
                     .buttonStyle(.plain)
+                    // Room around the lifted tile, so its corners don't cut off the title.
+                    .contentShape(.contextMenuPreview, .rect(cornerRadius: 16).inset(by: -8))
+                    .contextMenu {
+                        // Files shared to Casterr aren't a followed show, so their tile has no menu.
+                        if show.key != .shared { menu(show) }
+                    }
+                    // On the tile, so the question points at the show it's about.
+                    .confirmationDialog(
+                        "Unfollow this show?",
+                        isPresented: Binding(
+                            get: { unfollowing?.key == show.key }, set: { if !$0 { unfollowing = nil } })
+                    ) {
+                        Button("Unfollow", role: .destructive) { unfollow(show) }
+                    } message: {
+                        Text("Episodes you queued stay in your Queue.")
+                    }
             }
         }
         .padding(.horizontal)
+    }
+
+    /// Star or Unstar, Share Show, and Unfollow, which asks first as on the show page.
+    @ViewBuilder private func menu(_ show: Row) -> some View {
+        Button(show.starred ? "Unstar" : "Star", systemImage: show.starred ? "star.slash" : "star") {
+            setStarred(show, !show.starred)
+        }
+        if let info = show.info, let feedURL = show.feedURL {
+            ArtShareLink(share: ShareText.show(info, feedURL: feedURL), art: nil) {
+                Label("Share Show", systemImage: "square.and.arrow.up")
+            }
+        }
+        Button("Unfollow", systemImage: "minus.circle", role: .destructive) { unfollowing = show }
+    }
+
+    /// Moves the tile at once, then saves. Starring sends an Inbox show's new episodes to the Queue.
+    private func setStarred(_ show: Row, _ star: Bool) {
+        withAnimation(.snappy) {
+            if let index = shows.firstIndex(where: { $0.key == show.key }) { shows[index].starred = star }
+        }
+        Task { await model.change(.follows) { try await model.library.setStarred(show.key, star) } }
+    }
+
+    /// As on the show page: unfollows, and keeps the feed address so the show's page can follow it again.
+    private func unfollow(_ show: Row) {
+        unfollowing = nil
+        withAnimation(.snappy) { shows.removeAll { $0.key == show.key } }
+        Task {
+            await model.change(.following) {
+                try await model.feeds.unsubscribe(show.key)
+                if let url = show.feedURL { try await model.library.setFeedURL(url, for: show.key) }
+            }
+        }
     }
 
     @ViewBuilder private func section(_ title: String, _ rows: [Row]) -> some View {
@@ -109,7 +160,7 @@ struct ShowsView: View {
                     title: show?.title ?? subscription.feedURL.absoluteString,
                     author: show?.author, artworkURL: show?.artworkURL,
                     starred: subscription.starred,
-                    failing: show?.lastRefreshError != nil))
+                    failing: show?.lastRefreshError != nil, info: show, feedURL: subscription.feedURL))
         }
         shows = loaded.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
         // Files shared to Casterr follow the shows you subscribe to, once there's at least one.
@@ -117,7 +168,7 @@ struct ShowsView: View {
             shows.append(
                 Row(
                     key: .shared, title: shared.title, author: nil, artworkURL: shared.artworkURL,
-                    starred: false, failing: false))
+                    starred: false, failing: false, info: nil, feedURL: nil))
         }
         self.loaded = true
     }
@@ -160,8 +211,11 @@ private struct Row {
     let title: String
     let author: String?
     let artworkURL: URL?
-    let starred: Bool
+    var starred: Bool
     let failing: Bool
+    /// For Share Show in the tile's menu. Nil for files shared to Casterr.
+    let info: ShowInfo?
+    let feedURL: URL?
 }
 
 /// A show in the grid: artwork, title, and a badge for a failing feed. Starred shows sit in their own section.

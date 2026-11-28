@@ -2,6 +2,11 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 0.9
+
+- Press and hold an episode in your Inbox, Queue, or on a show page to see its actions in a menu.
+- Press and hold a show on the Shows tab to star it, share it, or unfollow it.
+
 ## 0.8
 
 - Tapping the Queue tab always opens your Queue, even if you left the Inbox or Settings open there.
