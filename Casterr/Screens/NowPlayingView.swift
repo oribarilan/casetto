@@ -79,6 +79,7 @@ struct NowPlayingView: View {
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .topTrailing) { shareMenu.padding(.trailing, 18).padding(.top, 8) }
+        .overlay(alignment: .topLeading) { AirPlayButton().padding(.leading, 18).padding(.top, 8) }
         .background(
             LinearGradient(colors: [tint, tint.mix(with: .black, by: 0.45)], startPoint: .top, endPoint: .bottom)
         )

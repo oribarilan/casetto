@@ -2,6 +2,10 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 0.12
+
+- Now Playing has an AirPlay button, so you can send an episode to a speaker or other headphones without leaving Casterr.
+
 ## 0.11
 
 - In Settings, Report a Bug makes a report with nothing personal in it, which you can read and then attach to a bug on GitHub.

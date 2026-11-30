@@ -60,10 +60,6 @@ Support long press on items, for example in the Inbox, the Queue, and Shows, to 
 
 Let a listener without a GitHub account send the Report a Bug file, for example by email. Not started. It waits for the bug report (change `bug-report`), and it needs a public address in the app.
 
-## AirPlay button in Now Playing (added 2026-11-28)
-
-Add an AirPlay button to Now Playing, so the listener can send audio to a speaker, a TV or other headphones without leaving the app. Not started. Casterr has no AirPlay control today; the system one in Control Center and on the lock screen already works. iOS has a ready-made button for this (`AVRoutePickerView`).
-
 ## Flaky UI tests at cold start (added 2026-11-26)
 
 Two UI test steps sometimes fail on the first run after the simulator starts, and pass when run again: testCapture, and tapping "Add by Feed Address" in the Shows tab's Add menu (seen in testInboxSwipeTip and testInboxCard). In the second case, the button isn't found in the menu yet. Not started. A fix could wait for the menu to finish opening before tapping, and find out why testCapture fails on a cold start.

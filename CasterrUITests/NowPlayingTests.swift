@@ -2,6 +2,36 @@ import XCTest
 
 final class NowPlayingTests: UITestCase {
     /// Capture: bookmark while playing, add a note from the toast, find it, and export it.
+    /// The AirPlay button sits across from Share, with the same size.
+    @MainActor
+    func testAirPlay() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-hasSeenTip.inboxCardSwipe", "YES", "-hasSeenOnboarding", "YES"]
+        app.launch()
+
+        app.tabBars.buttons["Shows"].tap()
+        subscribe(to: feed)
+        let show = app.buttons["Planet Money, NPR"]
+        XCTAssertTrue(show.waitForExistence(timeout: 30))
+        show.tap()
+        let episode = app.buttons.matching(identifier: "episode").firstMatch
+        XCTAssertTrue(episode.waitForExistence(timeout: 10))
+        episode.playFromRow()
+        XCTAssertTrue(app.buttons["miniPlayer"].waitForExistence(timeout: 15))
+        app.buttons["miniPlayer"].tap()
+
+        let airPlay = app.buttons["AirPlay"]
+        XCTAssertTrue(airPlay.waitForExistence(timeout: 5), "no AirPlay button")
+        let share = app.buttons["nowPlayingShare"]
+        XCTAssertEqual(airPlay.frame.midY, share.frame.midY, accuracy: 2, "AirPlay isn't across from Share")
+        XCTAssertLessThan(airPlay.frame.maxX, app.frame.midX, "AirPlay isn't on the left")
+        XCTAssertEqual(airPlay.frame.width, share.frame.width, accuracy: 1, "AirPlay isn't the size of Share")
+        // The simulator has no AirPlay devices and opens no list, so the list is an iPhone check.
+        XCTAssertTrue(airPlay.isHittable)
+        snapshot("30 AirPlay Button")
+    }
+
     @MainActor
     func testCapture() throws {
         continueAfterFailure = false
