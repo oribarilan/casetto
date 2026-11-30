@@ -152,3 +152,8 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 - Press and hold a Queue row, then drag it to a new place: it moves. If it doesn't, or the menu gets in the way of the drag, turn the menu off for Queue rows (`menu: false` in `QueueView`) in a 0.9.1.
 - Press and hold the Inbox card, an Inbox row and a Shows tile: each menu opens, and the card doesn't fly off. Share from one menu: the share sheet opens.
+
+## Report a Bug
+
+- Run Casterr from Xcode on the iPhone and choose Debug > Simulate MetricKit Payloads. Open Settings > Report a Bug > See and Share Report: the report lists a freeze or crash with versions, a duration or exception type, and code addresses, and nothing with your region, show names or addresses. The model line says your iPhone (for example iPhone18,1).
+- Share the report to Files, then tap Open a Bug on GitHub: Safari opens the bug form with the versions filled in, and the file drags into "Report from Casterr".

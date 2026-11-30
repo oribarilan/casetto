@@ -8,6 +8,7 @@ struct CasterrApp: App {
 
     init() {
         Theme.apply()
+        Diagnostics.shared.start()
     }
 
     var body: some Scene {

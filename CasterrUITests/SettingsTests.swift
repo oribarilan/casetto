@@ -72,4 +72,34 @@ final class SettingsTests: UITestCase {
         XCTAssertTrue(showPage.waitForNonExistence(timeout: 5), "Second tap on Shows stayed on the show page")
         XCTAssertTrue(tile.exists)
     }
+
+    /// Report a Bug says first that nothing personal is in the report, and shows the file before it can be shared.
+    @MainActor
+    func testReportABug() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-hasSeenTip.inboxCardSwipe", "YES", "-hasSeenOnboarding", "YES"]
+        app.launch()
+        app.navigationBars["Queue"].buttons["Settings"].tap()
+        let row = app.buttons["Report a Bug"]
+        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+        row.tap()
+
+        XCTAssertTrue(app.staticTexts["Nothing personal in it"].waitForExistence(timeout: 5))
+        for item in ["Versions and iPhone model", "Your settings and counts", "Recent errors and freezes"] {
+            XCTAssertTrue(app.descendants(matching: .any)[item].exists, "no \(item)")
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["Open a Bug on GitHub"].exists)
+        snapshot("28 Report a Bug")
+
+        // The report opens in the preview, which has its own Share button.
+        app.buttons["seeReport"].tap()
+        let report = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'Casterr bug report'")
+        )
+        .firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 10), "the preview didn't show the report")
+        XCTAssertTrue(app.buttons["Share"].exists, "the preview has no Share button")
+        snapshot("29 Report Preview")
+    }
 }

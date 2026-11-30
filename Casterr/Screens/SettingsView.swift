@@ -182,6 +182,11 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("version")
+                    NavigationLink {
+                        BugReportView()
+                    } label: {
+                        Label("Report a Bug", systemImage: "ladybug")
+                    }
                 } header: {
                     Text("About")
                 } footer: {

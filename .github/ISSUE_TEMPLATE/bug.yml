@@ -23,6 +23,15 @@ body:
     validations:
       required: true
   - type: textarea
+    id: report
+    attributes:
+      label: Report from Casterr
+      description: >-
+        In Casterr, open Settings, then Report a Bug, then See and Share Report, and save the file to Files.
+        Drag it here. Nothing personal is in it: no show names, episode titles, feed addresses or anything that
+        identifies you. It holds only versions, your settings, counts, and recent errors and freezes, and you can
+        read it before you share it.
+  - type: textarea
     id: media
     attributes:
       label: Screenshot or recording
