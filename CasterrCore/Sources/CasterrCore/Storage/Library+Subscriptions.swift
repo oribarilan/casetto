@@ -39,14 +39,26 @@ extension Library {
         try subscription(showKey) != nil
     }
 
-    /// Queued episodes of the show stay in the Queue. Its Inbox episodes move to the archive.
-    public func removeSubscription(_ showKey: ShowKey) throws {
+    /// Its Inbox episodes move to the archive. Queued episodes of the show stay in the Queue, unless `removingQueued`:
+    /// then they move to the archive too, apart from `playing`, which keeps its place.
+    public func removeSubscription(
+        _ showKey: ShowKey, removingQueued: Bool = false, keeping playing: EpisodeKey? = nil
+    ) throws {
         guard let record = try subscription(showKey) else { return }
         modelContext.delete(record)
-        for state in try states(in: .inbox) where EpisodeKey(rawValue: state.episodeKey).belongs(to: showKey) {
-            try relocate(state, to: .archive(.unsubscribed), reason: .listener)
+        let places: [Place] = removingQueued ? [.inbox, .queue] : [.inbox]
+        for place in places {
+            for state in try states(in: place)
+            where EpisodeKey(rawValue: state.episodeKey).belongs(to: showKey) && state.episodeKey != playing?.rawValue {
+                try relocate(state, to: .archive(.unsubscribed), reason: .listener)
+            }
         }
         try modelContext.save()
+    }
+
+    /// The show's episodes in the playable Queue, in play order.
+    public func queuedKeys(of showKey: ShowKey) throws -> [EpisodeKey] {
+        try playableQueue().filter { $0.belongs(to: showKey) }
     }
 
     /// Follows a feed move. The show key never changes.

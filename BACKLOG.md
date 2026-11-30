@@ -56,10 +56,6 @@ Check the name Casterr for trademarks and on the App Store before launch. Not st
 
 Support long press on items, for example in the Inbox, the Queue, and Shows, to open their actions. Built in 0.9 (change `long-press-menus`). It waits for two checks on the iPhone, in the "Long-press menus" section of `openspec/device-checks.md`: a press and drag still reorders the Queue, and the menus and Share work on the Inbox card, an Inbox row and a Shows tile. If the drag breaks, turn the menu off for Queue rows (`menu: false` in `QueueView`) in a 0.9.1. Findings: [docs/backlog/long-press.md](docs/backlog/long-press.md).
 
-## Clear a show when unfollowing (added 2026-11-26)
-
-When the listener unfollows a show, offer to clear it from Casterr, for example to remove its episodes from the Queue. Not started. The flow and design are still open. Findings: [docs/backlog/unfollow-clear.md](docs/backlog/unfollow-clear.md). On 2026-11-26 the app froze once around an unfollow and needed a force close; it didn't happen again, and the findings say what to capture next time.
-
 ## Bug reports from Settings (added 2026-11-26)
 
 Add a way to make a bug report from Settings, with guidance on how to get the file, so the listener can share it in a GitHub issue. The app should give that guidance and link to the issues page. Update the GitHub issue template (`.github/ISSUE_TEMPLATE/bug.yml` exists already) to say what to include and how to attach the file. The report must be anonymous, and the app and the template must tell the listener clearly what it contains and that it carries nothing personal. Not started.

@@ -80,6 +80,9 @@ final class ShowsTests: UITestCase {
         let follow = app.buttons["followShow"]
         XCTAssertEqual(follow.label, "Following")
         follow.tap()
+        // The question counts the two queued episodes and offers to remove them; Unfollow keeps them.
+        XCTAssertTrue(app.staticTexts["2 of its episodes are in your Queue."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Unfollow and Remove"].exists)
         app.buttons.matching(identifier: "Unfollow").element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["Follow"].waitForExistence(timeout: 5), "the page lost Follow after unfollowing")
         XCTAssertFalse(app.buttons["newEpisodesRow"].exists)

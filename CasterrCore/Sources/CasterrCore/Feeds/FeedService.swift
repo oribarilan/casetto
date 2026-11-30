@@ -127,9 +127,12 @@ public struct FeedService: Sendable {
         return summary
     }
 
-    /// Queued episodes stay in the Queue and Inbox episodes move to the archive. The feed is no longer refreshed.
-    public func unsubscribe(_ key: ShowKey) async throws {
-        try await library.removeSubscription(key)
+    /// Inbox episodes move to the archive, and queued ones too when `removingQueued`, apart from `playing`.
+    /// The feed is no longer refreshed.
+    public func unsubscribe(_ key: ShowKey, removingQueued: Bool = false, keeping playing: EpisodeKey? = nil)
+        async throws
+    {
+        try await library.removeSubscription(key, removingQueued: removingQueued, keeping: playing)
     }
 
     private func refresh(_ subscription: SubscriptionInfo) async -> RefreshSummary {

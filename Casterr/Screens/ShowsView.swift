@@ -16,6 +16,8 @@ struct ShowsView: View {
     @State private var importError: String?
     /// The show whose Unfollow, chosen from its tile's menu, waits for the listener to confirm.
     @State private var unfollowing: Row?
+    /// How many of that show's episodes are queued, read when Unfollow is chosen.
+    @State private var unfollowQueued = 0
 
     /// Your shows that match the search: every word in the title or author.
     private var matching: [Row] {
@@ -89,15 +91,11 @@ struct ShowsView: View {
                         if show.key != .shared { menu(show) }
                     }
                     // On the tile, so the question points at the show it's about.
-                    .confirmationDialog(
-                        "Unfollow this show?",
+                    .unfollowQuestion(
                         isPresented: Binding(
-                            get: { unfollowing?.key == show.key }, set: { if !$0 { unfollowing = nil } })
-                    ) {
-                        Button("Unfollow", role: .destructive) { unfollow(show) }
-                    } message: {
-                        Text("Episodes you queued stay in your Queue.")
-                    }
+                            get: { unfollowing?.key == show.key }, set: { if !$0 { unfollowing = nil } }),
+                        queued: unfollowQueued
+                    ) { unfollow(show, removingQueued: $0) }
             }
         }
         .padding(.horizontal)
@@ -113,7 +111,12 @@ struct ShowsView: View {
                 Label("Share Show", systemImage: "square.and.arrow.up")
             }
         }
-        Button("Unfollow", systemImage: "minus.circle", role: .destructive) { unfollowing = show }
+        Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
+            Task {
+                unfollowQueued = await model.queuedToRemove(of: show.key)
+                unfollowing = show
+            }
+        }
     }
 
     /// Moves the tile at once, then saves. Starring sends an Inbox show's new episodes to the Queue.
@@ -125,13 +128,12 @@ struct ShowsView: View {
     }
 
     /// As on the show page: unfollows, and keeps the feed address so the show's page can follow it again.
-    private func unfollow(_ show: Row) {
+    private func unfollow(_ show: Row, removingQueued: Bool) {
         unfollowing = nil
         withAnimation(.snappy) { shows.removeAll { $0.key == show.key } }
         Task {
             await model.change(.following) {
-                try await model.feeds.unsubscribe(show.key)
-                if let url = show.feedURL { try await model.library.setFeedURL(url, for: show.key) }
+                try await model.unfollow(show.key, feedURL: show.feedURL, removingQueued: removingQueued)
             }
         }
     }

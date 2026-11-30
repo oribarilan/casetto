@@ -148,6 +148,31 @@ struct PlayNextTests {
         try await release(4, in: library)
         #expect(try await library.queue() == [episode(4)])
     }
+
+    @Test func unsubscribeCanRemoveQueuedEpisodes() async throws {
+        let library = try await subscribed(to: [showA, showB], episodes: 4)
+        for key in [episode(1), episode(2, of: showB), episode(3), episode(4)] { try await library.addToQueue(key) }
+        #expect(try await library.queuedKeys(of: showA) == [episode(1), episode(3), episode(4)])
+        try await library.removeSubscription(showA, removingQueued: true)
+        #expect(try await library.queue() == [episode(2, of: showB)])
+        #expect(try await library.place(of: episode(3)) == .archive(.unsubscribed))
+    }
+
+    @Test func unsubscribeKeepsThePlayingEpisode() async throws {
+        let library = try await subscribed(to: [showA, showB], episodes: 4)
+        for key in [episode(1), episode(2, of: showB), episode(3)] { try await library.addToQueue(key) }
+        try await library.removeSubscription(showA, removingQueued: true, keeping: episode(1))
+        #expect(try await library.queue() == [episode(1), episode(2, of: showB)])
+    }
+
+    @Test func unsubscribeKeepsBookmarks() async throws {
+        let library = try await subscribed(episodes: 4)
+        try await library.addToQueue(episode(1))
+        let info = try #require(try await library.episode(episode(1)))
+        try await library.addBookmark(info, showTitle: "Show", at: 30)
+        try await library.removeSubscription(showA, removingQueued: true)
+        #expect(try await library.bookmarks().count == 1)
+    }
 }
 
 struct InboxStoreTests {

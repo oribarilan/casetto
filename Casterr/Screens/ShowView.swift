@@ -20,6 +20,8 @@ struct ShowView: View {
     @State private var subscription: SubscriptionInfo?
     @State private var globalExpiry: InboxExpiry = .standard
     @State private var confirmingUnfollow = false
+    /// How many of the show's episodes are queued, read when Following is tapped.
+    @State private var queuedCount = 0
     /// Taps that followed or starred the show; a new count spins the button's icon.
     @State private var followSpins = 0
     @State private var starSpins = 0
@@ -142,7 +144,10 @@ struct ShowView: View {
                     on: following, spin: (.degrees(-90), followSpins)
                 ) {
                     if following {
-                        confirmingUnfollow = true
+                        Task {
+                            queuedCount = await model.queuedToRemove(of: showKey)
+                            confirmingUnfollow = true
+                        }
                     } else {
                         followSpins += 1
                         act(follow: true, level: .inbox, override: .some(nil), touching: .following) {
@@ -152,10 +157,8 @@ struct ShowView: View {
                 }
                 .accessibilityIdentifier("followShow")
                 // Attached to the button, so the question points at it.
-                .confirmationDialog("Unfollow this show?", isPresented: $confirmingUnfollow) {
-                    Button("Unfollow", role: .destructive) { unfollow() }
-                } message: {
-                    Text("Episodes you queued stay in your Queue.")
+                .unfollowQuestion(isPresented: $confirmingUnfollow, queued: queuedCount) {
+                    unfollow(removingQueued: $0)
                 }
                 // One button for both looks, so the star's spin isn't cut short.
                 Button {
@@ -223,11 +226,10 @@ struct ShowView: View {
     }
 
     /// Unfollows but keeps the feed address, so the page can offer Follow again.
-    private func unfollow() {
+    private func unfollow(removingQueued: Bool) {
         guard let url = subscription?.feedURL else { return }
         act(follow: false, star: false, touching: .following) {
-            try await model.feeds.unsubscribe(showKey)
-            try await model.library.setFeedURL(url, for: showKey)
+            try await model.unfollow(showKey, feedURL: url, removingQueued: removingQueued)
         }
     }
 

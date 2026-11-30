@@ -2,6 +2,10 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 0.10
+
+- When you unfollow a show that has episodes in your Queue, you can remove them in the same step.
+
 ## 0.9
 
 - Press and hold an episode in your Inbox, Queue, or on a show page to see its actions in a menu.

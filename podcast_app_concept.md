@@ -103,7 +103,7 @@ Now Playing has a share button with Share Episode and Share Clip; episode rows h
 - Search uses the iTunes Search API, which needs no key. It sits behind a provider interface so another directory can be added later.
 - You can also import an OPML file or paste an RSS URL, and export your subscriptions as OPML. As far as I know, Apple Podcasts and Spotify don't export OPML, so mainstream switchers rely on search and suggestions.
 - Subscribing puts the newest episode through the show's level. Older episodes stay on the show page until you pick them.
-- Unsubscribing clears the show's Inbox episodes. Anything you queued stays, and so do bookmarks and history.
+- Unsubscribing clears the show's Inbox episodes. Anything you queued stays, unless you choose to remove it when you unfollow. Bookmarks and history always stay.
 
 ## Ownership and privacy
 
