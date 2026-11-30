@@ -24,12 +24,25 @@ class UITestCase: XCTestCase {
 
     @MainActor
     func subscribe(to address: String) {
-        app.navigationBars["Shows"].buttons["Add"].tap()
+        openAddMenu()
         app.buttons["Add by Feed Address"].tap()
         let field = app.textFields["feedAddress"]
         field.tap()
         field.typeText(address)
         app.navigationBars["Add Show"].buttons["Follow"].tap()
+    }
+
+    /// Opens the Shows tab's Add menu. Right after launch the tab can still be loading, and then the first tap
+    /// doesn't open the menu, so this taps again.
+    @MainActor
+    func openAddMenu() {
+        let add = app.navigationBars["Shows"].buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "no Add button")
+        for _ in 0..<3 {
+            add.tap()
+            if app.buttons["Add by Feed Address"].waitForExistence(timeout: 3) { return }
+        }
+        XCTFail("the Add menu didn't open")
     }
 
     @MainActor

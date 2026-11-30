@@ -1,22 +1,15 @@
 import XCTest
 
 /// Needs network: subscribes to a real public feed and streams one episode.
-final class SmokeTests: XCTestCase {
-    private let feed = "https://feeds.npr.org/510289/podcast.xml"
-
+final class SmokeTests: UITestCase {
     @MainActor
     func testSubscribePlayAndQueue() throws {
-        let app = XCUIApplication()
+        app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-hasSeenTip.inboxCardSwipe", "YES", "-hasSeenOnboarding", "YES"]
         app.launch()
 
         app.tabBars.buttons["Shows"].tap()
-        app.navigationBars["Shows"].buttons["Add"].tap()
-        app.buttons["Add by Feed Address"].tap()
-        let address = app.textFields["feedAddress"]
-        address.tap()
-        address.typeText(feed)
-        app.navigationBars["Add Show"].buttons["Follow"].tap()
+        subscribe(to: feed)
 
         let show = app.buttons["Planet Money, NPR"]
         XCTAssertTrue(show.waitForExistence(timeout: 30), "show didn't appear after subscribing")
@@ -96,7 +89,7 @@ final class SmokeTests: XCTestCase {
     /// Closes a control sheet by tapping above it.
     @MainActor
     private func closeSheet() {
-        XCUIApplication().coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
     }
 
     @MainActor

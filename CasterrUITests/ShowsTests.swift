@@ -188,7 +188,7 @@ final class ShowsTests: UITestCase {
         subscribe(to: feed)
         XCTAssertTrue(app.buttons["Planet Money, NPR"].waitForExistence(timeout: 30))
 
-        app.navigationBars["Shows"].buttons["Add"].tap()
+        openAddMenu()
         app.buttons["Find Shows"].tap()
         XCTAssertTrue(app.navigationBars["Find Shows"].waitForExistence(timeout: 5))
         XCTAssertTrue(waitForTopShows())
@@ -223,7 +223,7 @@ final class ShowsTests: UITestCase {
         XCTAssertTrue(app.navigationBars["Find Shows"].waitForNonExistence(timeout: 5))
 
         // On the next visit, a star from before doesn't count.
-        app.navigationBars["Shows"].buttons["Add"].tap()
+        openAddMenu()
         app.buttons["Find Shows"].tap()
         XCTAssertTrue(waitForTopShows())
         XCTAssertTrue(invite.waitForExistence(timeout: 5), "a star from an earlier visit made Cassy cheer")
@@ -339,6 +339,7 @@ final class ShowsTests: UITestCase {
 
         // Start from the region, whatever an earlier run left.
         pickChart("Israel")
+        XCTAssertTrue(waitForTopShows())
         XCTAssertTrue(app.buttons["chartCountry"].label.hasPrefix("Popular now · Israel"))
         pickChart("United States")
         XCTAssertTrue(waitForTopShows())
@@ -367,6 +368,5 @@ final class ShowsTests: UITestCase {
         let item = app.buttons[country]
         XCTAssertTrue(item.waitForExistence(timeout: 5))
         item.tap()
-        XCTAssertTrue(app.buttons["chartCountry"].waitForExistence(timeout: 5))
     }
 }

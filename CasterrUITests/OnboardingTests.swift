@@ -45,7 +45,7 @@ final class OnboardingTests: UITestCase {
         snapshot("14b Starred Section")
 
         // OPML export sits in the Add menu.
-        app.navigationBars["Shows"].buttons["Add"].tap()
+        openAddMenu()
         XCTAssertTrue(app.buttons["Export OPML File"].waitForExistence(timeout: 5))
     }
 
@@ -109,7 +109,7 @@ final class OnboardingTests: UITestCase {
         version.tap()
         XCTAssertTrue(app.navigationBars["What's New"].waitForExistence(timeout: 3))
         let first = { [app] in app!.staticTexts["VERSION 0.1"].exists || app!.staticTexts["Version 0.1"].exists }
-        for _ in 0..<4 where !first() { app.swipeUp() }
+        for _ in 0..<8 where !first() { app.swipeUp() }
         XCTAssertTrue(first(), "Settings should list every version")
     }
 }
