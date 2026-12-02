@@ -127,6 +127,14 @@ final class AppModel {
             }
         }
         await syncDownloads()
+        await keepShowArt()
+    }
+
+    /// Keeps the followed shows' art on the device, so it shows offline, and deletes the art of the rest.
+    func keepShowArt() async {
+        // A failed read must not look like no follows, which would delete every kept copy.
+        guard let follows = try? await library.subscriptions(), let art = try? await library.showArt() else { return }
+        await ArtCache.keepOnly(follows.compactMap { art[$0.showKey]?.artworkURL })
     }
 
     /// Runs when iOS grants a background refresh.

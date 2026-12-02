@@ -162,3 +162,7 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 - Play an episode and open Now Playing. Tap the AirPlay button in the top left: Apple's list of audio devices opens. Pick a speaker or other headphones: the episode plays there, and the icon turns tangerine.
 - Pick the iPhone again: the episode plays on, and the icon is white again.
+
+## Kept show art
+
+- Open the app online and let the refresh finish. Open Settings and tap Clear Cache, then turn on flight mode, quit Casterr and open it again: every followed show's art shows in the Shows grid, in Queue and Inbox rows, and in Now Playing.

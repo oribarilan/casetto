@@ -2,6 +2,10 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 0.12.1
+
+- Your shows' art now shows offline, even after your iPhone frees up space.
+
 ## 0.12
 
 - Now Playing has an AirPlay button, so you can send an episode to a speaker or other headphones without leaving Casterr.
