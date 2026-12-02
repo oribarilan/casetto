@@ -11,7 +11,7 @@
 
 ## 3. On the iPhone
 
-- [ ] 3.1 On the Shows tab, pull to refresh, then tap Cassy's message. Verify: the Inbox opens in the Queue tab.
+- [x] 3.1 On the Shows tab, pull to refresh, then tap Cassy's message. Verify: the Inbox opens in the Queue tab.
 
 ## Workflow follow-up
 

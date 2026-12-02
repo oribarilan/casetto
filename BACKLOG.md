@@ -52,10 +52,6 @@ Control playback and bookmark from the watch. Not started. It's on the after-MVP
 
 Check the name Casterr for trademarks and on the App Store before launch. Not started. It's an open question in `podcast_app_concept.md` and must be settled before the public release.
 
-## Long press actions (added 2026-11-26)
-
-Support long press on items, for example in the Inbox, the Queue, and Shows, to open their actions. Built in 0.9 (change `long-press-menus`). It waits for two checks on the iPhone, in the "Long-press menus" section of `openspec/device-checks.md`: a press and drag still reorders the Queue, and the menus and Share work on the Inbox card, an Inbox row and a Shows tile. If the drag breaks, turn the menu off for Queue rows (`menu: false` in `QueueView`) in a 0.9.1. Findings: [docs/backlog/long-press.md](docs/backlog/long-press.md).
-
 ## Email for bug reports (added 2026-11-28)
 
 Let a listener without a GitHub account send the Report a Bug file, for example by email. Not started. It waits for the bug report (change `bug-report`), and it needs a public address in the app.

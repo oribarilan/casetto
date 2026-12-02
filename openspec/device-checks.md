@@ -146,12 +146,12 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 ## Tab taps
 
-- On the Shows tab, pull to refresh, then tap Cassy's message. The Inbox opens in the Queue tab.
+- [x] (2026-12-02) On the Shows tab, pull to refresh, then tap Cassy's message. The Inbox opens in the Queue tab.
 
 ## Long-press menus
 
-- Press and hold a Queue row, then drag it to a new place: it moves. If it doesn't, or the menu gets in the way of the drag, turn the menu off for Queue rows (`menu: false` in `QueueView`) in a 0.9.1.
-- Press and hold the Inbox card, an Inbox row and a Shows tile: each menu opens, and the card doesn't fly off. Share from one menu: the share sheet opens.
+- [x] (2026-12-02) Press and hold a Queue row, then drag it to a new place: it moves. If it doesn't, or the menu gets in the way of the drag, turn the menu off for Queue rows (`menu: false` in `QueueView`) in a 0.9.1.
+- [x] (2026-12-02) Press and hold the Inbox card, an Inbox row and a Shows tile: each menu opens, and the card doesn't fly off. Share from one menu: the share sheet opens.
 
 ## Report a Bug
 
@@ -160,9 +160,9 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 ## AirPlay
 
-- Play an episode and open Now Playing. Tap the AirPlay button in the top left: Apple's list of audio devices opens. Pick a speaker or other headphones: the episode plays there, and the icon turns tangerine.
-- Pick the iPhone again: the episode plays on, and the icon is white again.
+- [x] (2026-12-02) Play an episode and open Now Playing. Tap the AirPlay button in the top left: Apple's list of audio devices opens. Pick a speaker or other headphones: the episode plays there, and the icon turns tangerine.
+- [x] (2026-12-02) Pick the iPhone again: the episode plays on, and the icon is white again.
 
 ## Kept show art
 
-- Open the app online and let the refresh finish. Open Settings and tap Clear Cache, then turn on flight mode, quit Casterr and open it again: every followed show's art shows in the Shows grid, in Queue and Inbox rows, and in Now Playing.
+- [x] (2026-12-02) Open the app online and let the refresh finish. Open Settings and tap Clear Cache, then turn on flight mode, quit Casterr and open it again: every followed show's art shows in the Shows grid, in Queue and Inbox rows, and in Now Playing.
