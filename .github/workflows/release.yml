@@ -1,0 +1,61 @@
+# Publishing a GitHub Release tagged v<version> sends that version to App Review, and it goes live when Apple
+# approves it. CONTRIBUTING.md lists the secrets and the one-time setup.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  app-store:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      DEVELOPMENT_TEAM: ${{ vars.DEVELOPMENT_TEAM }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml | head -1)
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::The release tag is $TAG, but the app is version $version. Tag the release v$version."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install XcodeGen and PyJWT
+        run: |
+          brew install xcodegen
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet 'pyjwt[crypto]'
+
+      - name: Write the API key
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+
+      - name: Build and upload
+        run: |
+          scripts/testflight.sh --upload | tee "$RUNNER_TEMP/build.log"
+          echo "BUILD=$(tail -1 "$RUNNER_TEMP/build.log")" >> "$GITHUB_ENV"
+
+      - name: Submit for review
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/submit.py "$VERSION" "$BUILD"'

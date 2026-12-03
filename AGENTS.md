@@ -90,4 +90,6 @@ Do not change the version or `CHANGELOG.md` when a commit changes only specs, th
 
 `scripts/testflight.sh` stops before it archives if the newest `CHANGELOG.md` section is not the `MARKETING_VERSION`. If it stops, correct the version or the changelog in a commit, then run it again.
 
+A GitHub Release with the tag `v` and the version (for example `v1.1`) sends that version to App Review. The release workflow (`.github/workflows/release.yml`) builds, uploads and submits the app. A release is public and goes to Apple. Do not publish a release, push a release tag, or run `scripts/submit.py <version> <build>` unless the user tells you to. You can run `scripts/submit.py <version> --check`, because it changes nothing.
+
 The code is licensed under MPL-2.0.

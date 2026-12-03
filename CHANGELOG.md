@@ -2,6 +2,10 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 1.0
+
+- Casterr is now on the App Store.
+
 ## 0.14
 
 - The shows you follow, your Queue and your bookmarks now sync across your iPhones through iCloud.

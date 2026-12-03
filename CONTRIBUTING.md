@@ -66,6 +66,23 @@ Sync uses the iCloud container `iCloud.sh.oribi.Casterr`. A fork needs its own, 
 2. Run `xcodegen generate` and build to a phone signed in to iCloud, with automatic signing. Xcode creates the container on the first signed build.
 3. Check the records in the [CloudKit dashboard](https://icloud.developer.apple.com/dashboard). Before a TestFlight build, deploy the schema from Development to Production there.
 
+## Releasing
+
+Publishing a GitHub Release sends that version to App Review, and it goes live as soon as Apple approves it. The workflow is `.github/workflows/release.yml`.
+
+1. Bump `MARKETING_VERSION` and add its `CHANGELOG.md` section in the same commit, as `AGENTS.md` describes. The changelog lines become the App Store's What's New.
+2. Push, then publish a GitHub Release tagged `v` plus the version, for example `v1.1`.
+3. The workflow checks the tag against the version, builds and uploads with `scripts/testflight.sh`, waits for Apple to process the build, and submits it with `scripts/submit.py`. Apple's review usually takes a day or two.
+
+The workflow needs this setup once:
+
+- An App Store Connect API key with the Admin role. Cloud signing for the App Store needs it.
+- Repository secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` (the text of the `.p8` file), and a repository variable `DEVELOPMENT_TEAM`.
+- The store listing and App Privacy answers, filled in once in App Store Connect.
+- The CloudKit schema, deployed to Production.
+
+To do the same from your Mac, set `ASC_KEY_PATH`, `ASC_KEY_ID` and `ASC_ISSUER_ID`, then run `DEVELOPMENT_TEAM=<team> scripts/testflight.sh --upload` and `scripts/submit.py <version> <build>` with the build number it prints. `scripts/submit.py <version> --check` shows what it would do and changes nothing.
+
 ## How the project is laid out
 
 - `Casterr/` is the app, `CasterrShare/` the share extension, and `CasterrUITests/` the UI tests.
