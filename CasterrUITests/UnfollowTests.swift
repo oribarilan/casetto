@@ -30,7 +30,10 @@ final class UnfollowTests: UITestCase {
         app.tabBars.buttons["Shows"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The Indicator'")).firstMatch.tap()
         queue(1)
-        app.buttons["followShow"].tap()
+        // Queuing can scroll the header, with Follow, out of view.
+        let follow = app.buttons["followShow"]
+        for _ in 0..<3 where !follow.exists { app.swipeDown() }
+        follow.tap()
         XCTAssertTrue(app.staticTexts["1 of its episodes is in your Queue."].waitForExistence(timeout: 5))
         app.buttons["Unfollow and Remove"].tap()
         XCTAssertTrue(app.buttons["Follow"].waitForExistence(timeout: 5), "the page lost Follow after unfollowing")
