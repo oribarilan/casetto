@@ -104,7 +104,7 @@ Onboarding SHALL open with Cassy introducing herself and starring. The first sta
 - **THEN** Cassy cheers and says "Nice pick! I'll queue its new episodes."
 
 ### Requirement: One word per idea
-All text in the app SHALL use one word per idea: "Remove" when an episode leaves the Inbox or Queue, by the listener or automatically; "Skip" for a show whose new episodes never enter them; "Dismiss" only for Cassy's cards and tips; and "Delete" only for bookmarks. The word "archive" MUST NOT appear in the app.
+All text in the app SHALL use one word per idea: "Remove" when an episode leaves the Inbox or Queue, by the listener or automatically; "Skip" for a show whose new episodes never enter them; "Dismiss" only for Cassy's cards and tips; and "Delete" only for bookmarks and shared files. The word "archive" MUST NOT appear in the app.
 
 #### Scenario: Removing from the Queue
 - **WHEN** the listener swipes a Queue episode left
@@ -113,6 +113,10 @@ All text in the app SHALL use one word per idea: "Remove" when an episode leaves
 #### Scenario: Automatic removal
 - **WHEN** an Inbox episode expires after 7 days
 - **THEN** its row reads "Removed after 7 days" and the refresh summary says "removed 1 old one from your Inbox"
+
+#### Scenario: Deleting a shared file
+- **WHEN** the listener swipes a file on the Shared with Casterr page
+- **THEN** the action says "Delete"
 
 ### Requirement: Show art on the device
 Show art SHALL be kept on the device once loaded and shown from there, wherever it appears, offline too. A followed show's art MUST still show offline at every size after iOS frees space, once it has loaded or a refresh has run since the follow. Art that downloads MUST shimmer soft grey, still grey with Reduce Motion, then fade in, and art on the device MUST appear with no shimmer. A show with no art, or art that fails to load, MUST show the tangerine square with its first letter.

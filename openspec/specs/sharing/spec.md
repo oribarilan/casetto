@@ -43,7 +43,7 @@ Shared files SHALL belong to a built-in show called "Shared with Casterr". It MU
 - **THEN** the file is gone from the device, the episode leaves the Queue and the show's page, and the other Queue items keep their order
 
 ### Requirement: Shared Apple Podcasts links
-For a shared Apple Podcasts episode link, the system SHALL find the show's feed and that episode through Apple's lookup, and put the episode next in the Queue without following the show. When a followed show already has an episode with the same GUID, the system MUST use that episode. When the episode can't be found, nothing MUST change.
+For a shared Apple Podcasts episode link, the system SHALL find the show's feed and that episode through Apple's lookup, and put the episode next in the Queue without following the show. When a followed show already has an episode with the same GUID, the system MUST use that episode. When the episode can't be found, nothing MUST change. When the app can't reach the feed, the link MUST wait for the next time the app opens.
 
 #### Scenario: Episode of a show you don't follow
 - **WHEN** the listener shares a link to an ATP episode and doesn't follow ATP
@@ -56,6 +56,10 @@ For a shared Apple Podcasts episode link, the system SHALL find the show's feed 
 #### Scenario: Episode not found
 - **WHEN** the shared link points to an episode Apple's lookup doesn't list
 - **THEN** the Queue doesn't change and the confirmation says the episode wasn't found
+
+#### Scenario: Offline when the app picks it up
+- **WHEN** the extension accepted a link, and the phone is offline when Casterr next opens
+- **THEN** the link stays waiting, and the episode plays next once Casterr opens with a connection
 
 ### Requirement: Share confirmation
 After a share, the extension SHALL show a card with Cassy. When the item was accepted, the card MUST say "Up next in your Queue" with the episode's title (the file's title tag or file name, or the episode's title from Apple) and close by itself after about 1.5 seconds. When it wasn't, the card MUST say why and stay until the listener taps Done.
