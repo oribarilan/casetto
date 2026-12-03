@@ -32,13 +32,6 @@ public enum ArtworkTint {
         return rgb(h, s, b)
     }
 
-    /// WCAG contrast ratio of white text on the color.
-    public static func contrastWithWhite(_ c: RGB) -> Double {
-        func linear(_ v: Double) -> Double { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
-        let luminance = 0.2126 * linear(c.red) + 0.7152 * linear(c.green) + 0.0722 * linear(c.blue)
-        return 1.05 / (luminance + 0.05)
-    }
-
     private static func hsb(_ r: Double, _ g: Double, _ b: Double) -> (Double, Double, Double) {
         let maxV = max(r, g, b)
         let minV = min(r, g, b)

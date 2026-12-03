@@ -1,9 +1,14 @@
 import XCTest
 
-/// Walks the screens against their spec scenarios and saves a screenshot of each.
-/// Needs network: it subscribes to a real public feed.
+/// The base class of the UI tests, with the steps they share. Most tests need network, because they follow real
+/// public feeds.
 class UITestCase: XCTestCase {
+    /// Planet Money.
     let feed = "https://feeds.npr.org/510289/podcast.xml"
+    /// The Indicator from Planet Money.
+    let indicatorFeed = "https://feeds.npr.org/510325/podcast.xml"
+    /// Up First.
+    let upFirstFeed = "https://feeds.npr.org/510318/podcast.xml"
     var app: XCUIApplication!
 
     /// Waits for Apple's top shows. Its chart fails now and then, so this taps Try Again a few times.
@@ -30,6 +35,45 @@ class UITestCase: XCTestCase {
         field.tap()
         field.typeText(address)
         app.navigationBars["Add Show"].buttons["Follow"].tap()
+    }
+
+    /// Follows each feed in turn, and waits for each Add Show sheet to close.
+    @MainActor
+    func follow(_ feeds: [String]) {
+        for address in feeds {
+            subscribe(to: address)
+            XCTAssertTrue(app.navigationBars["Add Show"].waitForNonExistence(timeout: 30))
+        }
+    }
+
+    /// Adds the show page's first `count` episodes to the Queue with a swipe.
+    @MainActor
+    func queue(_ count: Int) {
+        let episodes = app.buttons.matching(identifier: "episode")
+        XCTAssertTrue(episodes.firstMatch.waitForExistence(timeout: 10))
+        // Scroll a little so the rows sit above the floating up-next bar, which a swipe would otherwise tap.
+        let list = app.collectionViews.firstMatch
+        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            .press(forDuration: 0, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
+        let add = app.buttons["Add to Queue"]
+        for index in 0..<count {
+            // A swipe right after the last one's animation can miss, so it tries once more.
+            for _ in 0..<2 where !add.exists {
+                episodes.element(boundBy: index).swipeRight()
+                _ = add.waitForExistence(timeout: 3)
+            }
+            add.tap()
+            XCTAssertTrue(add.waitForNonExistence(timeout: 3))
+        }
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Queued'")).firstMatch.waitForExistence(
+                timeout: 5))
+    }
+
+    /// Closes a control sheet by tapping above it.
+    @MainActor
+    func closeSheet() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
     }
 
     /// Opens the Shows tab's Add menu. Right after launch the tab can still be loading, and then the first tap

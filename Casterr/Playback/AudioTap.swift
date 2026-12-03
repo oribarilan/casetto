@@ -19,8 +19,6 @@ final class AudioTap: Sendable {
     private let boostOn = Atomic<Bool>(false)
     /// The playback rate, as Double bits.
     private let rate = Atomic<UInt64>(1.0.bitPattern)
-    /// The dynamics processor's latest compression in dB, as Float bits, for the debug log.
-    private let compression = Atomic<UInt32>(0)
 
     /// An audio mix that sends `track` through this tap, or nil if the tap can't be made.
     func audioMix(for track: AVAssetTrack) -> AVAudioMix? {
@@ -53,11 +51,7 @@ final class AudioTap: Sendable {
                 let rate = Double(bitPattern: me.rate.load(ordering: .relaxed))
                 me.ring.withLockUnchecked { $0.add(list, frames: count, at: start, rate: rate) }
                 let isOn = me.boostOn.load(ordering: .relaxed)
-                if let amount = me.boost.withLockUnchecked({
-                    $0.process(list, frames: count, isOn: isOn, unit: me.unit)
-                }) {
-                    me.compression.store(amount.bitPattern, ordering: .relaxed)
-                }
+                me.boost.withLockUnchecked { $0.process(list, frames: count, isOn: isOn, unit: me.unit) }
             }
         )
         var tap: MTAudioProcessingTap?
@@ -86,16 +80,6 @@ final class AudioTap: Sendable {
         boostOn.store(isOn, ordering: .relaxed)
     }
 
-    /// False when the dynamics processor refused the tap's format, so the audio plays unboosted.
-    var canBoost: Bool {
-        boost.withLock { $0.ready }
-    }
-
-    /// How hard the dynamics processor is working, in dB. Zero when boost is off or hasn't run.
-    var compressionAmount: Float {
-        Float(bitPattern: compression.load(ordering: .relaxed))
-    }
-
     private static func from(_ tap: MTAudioProcessingTap) -> AudioTap {
         Unmanaged<AudioTap>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).takeUnretainedValue()
     }
@@ -107,12 +91,10 @@ private struct Boost {
     var wasOn = false
     var sampleTime: Float64 = 0
 
-    /// Boosts the audio in place while on and returns the compression in dB, or nil when it left the audio alone.
-    mutating func process(_ list: UnsafeMutableAudioBufferListPointer, frames: Int, isOn: Bool, unit: DynamicsUnit)
-        -> Float?
-    {
+    /// Boosts the audio in place while on.
+    mutating func process(_ list: UnsafeMutableAudioBufferListPointer, frames: Int, isOn: Bool, unit: DynamicsUnit) {
         defer { wasOn = isOn }
-        guard isOn, ready, let au = unit.unit else { return nil }
+        guard isOn, ready, let au = unit.unit else { return }
         if !wasOn { AudioUnitReset(au, kAudioUnitScope_Global, 0) }
         var timeStamp = AudioTimeStamp()
         timeStamp.mFlags = .sampleTimeValid
@@ -120,11 +102,7 @@ private struct Boost {
         sampleTime += Float64(frames)
         var flags = AudioUnitRenderActionFlags()
         unit.input = list.unsafeMutablePointer
-        let status = AudioUnitRender(au, &flags, &timeStamp, 0, UInt32(frames), list.unsafeMutablePointer)
-        guard status == noErr else { return nil }
-        var amount: AudioUnitParameterValue = 0
-        AudioUnitGetParameter(au, kDynamicsProcessorParam_CompressionAmount, kAudioUnitScope_Global, 0, &amount)
-        return amount
+        AudioUnitRender(au, &flags, &timeStamp, 0, UInt32(frames), list.unsafeMutablePointer)
     }
 }
 

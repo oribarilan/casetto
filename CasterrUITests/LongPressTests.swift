@@ -10,10 +10,7 @@ final class LongPressTests: UITestCase {
         app.launch()
 
         app.tabBars.buttons["Shows"].tap()
-        for address in [feed, "https://feeds.npr.org/510325/podcast.xml", "https://feeds.npr.org/510318/podcast.xml"] {
-            subscribe(to: address)
-            XCTAssertTrue(app.navigationBars["Add Show"].waitForNonExistence(timeout: 30))
-        }
+        follow([feed, indicatorFeed, upFirstFeed])
         app.tabBars.buttons["Queue"].tap()
         let newRow = app.buttons["Inbox · 3 new"]
         XCTAssertTrue(newRow.waitForExistence(timeout: 30))
@@ -84,10 +81,7 @@ final class LongPressTests: UITestCase {
         app.launch()
 
         app.tabBars.buttons["Shows"].tap()
-        for address in [feed, "https://feeds.npr.org/510325/podcast.xml"] {
-            subscribe(to: address)
-            XCTAssertTrue(app.navigationBars["Add Show"].waitForNonExistence(timeout: 30))
-        }
+        follow([feed, indicatorFeed])
         let tile = app.buttons["Planet Money, NPR"]
         XCTAssertTrue(tile.waitForExistence(timeout: 30))
 

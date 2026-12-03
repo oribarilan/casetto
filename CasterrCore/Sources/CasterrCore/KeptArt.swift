@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// One copy of each followed show's art, by art address, in Application Support, where iOS doesn't delete files to
@@ -37,7 +36,6 @@ public struct KeptArt: Sendable {
     public var size: Int { FileManager.default.size(ofFolder: folder) }
 
     private func file(_ url: URL) -> URL {
-        folder.appending(
-            path: SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined())
+        folder.appending(path: url.absoluteString.sha256Hex)
     }
 }

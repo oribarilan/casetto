@@ -91,8 +91,6 @@ struct EpisodeRow: View {
     var actions: [RowAction] = []
     /// The Inbox card: a bigger look with the description, swiped sideways by its own drag.
     var card: CardSwipe?
-    /// A long press opens a menu with the line's actions. Off where a long press must drag the row instead.
-    var menu = true
 
     var body: some View {
         // In a List, each view in this group is its own row. The line is a second row, which the List inserts
@@ -148,9 +146,7 @@ struct EpisodeRow: View {
         // The row lifts with rounded corners, and the card with its own.
         .contentShape(.contextMenuPreview, .rect(cornerRadius: card == nil ? 16 : 24))
         .contextMenu {
-            if menu {
-                ForEach(lineActions) { menuItem($0) }
-            }
+            ForEach(lineActions) { menuItem($0) }
         }
         .accessibilityIdentifier(identifier)
         .accessibilityHint(isOpen ? "Hides actions" : "Shows actions")
@@ -228,7 +224,7 @@ struct EpisodeRow: View {
     private func shareLink<L: View>(@ViewBuilder _ label: @escaping () -> L) -> some View {
         ArtShareLink(
             share: ShareText.episode(episode, showTitle: art?.title, feedURL: art?.feedURL),
-            art: art?.artworkURL.flatMap { ArtCache.kept($0, pixels: 52 * scale) },
+            art: art?.artworkURL.flatMap { ArtCache.inMemory($0, pixels: 52 * scale) },
             label: label)
     }
 

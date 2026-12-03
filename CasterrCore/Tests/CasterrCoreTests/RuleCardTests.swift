@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import Testing
 
 @testable import CasterrCore
@@ -60,13 +59,6 @@ struct RuleCardEvaluationTests {
             + [episode(28, playedAfter: 0.1)]
         #expect(evaluate(episodes) == .ignored)
     }
-}
-
-/// A clock the tests move forward by hand.
-private final class TestClock: Sendable {
-    private let date = Mutex(start)
-    var now: Date { date.withLock { $0 } }
-    func advance(days: Double) { date.withLock { $0 += days * day } }
 }
 
 private let show = ShowKey(feedURL: URL(string: "https://example.com/feed")!)!

@@ -32,7 +32,7 @@ The mascot is **Cassy**, a cassette tape whose two reels are her eyes. She is dr
 
 ## How it works
 
-**Home is the Queue.** The top item is always Now Playing. A "New (N)" count links to the Inbox.
+**Home is the Queue.** The top item is always Now Playing. An "Inbox · N new" row links to the Inbox.
 
 **Every show has a triage level.** New episodes follow it:
 
@@ -47,7 +47,7 @@ New subscriptions start at Inbox. A star marks a favorite: starred shows sit in 
 
 **Inbox episodes expire.** After 14 days, an untouched episode moves to the show's archive. The choices are 1, 3, 7, 14, or 30 days, or never. You set your default from the Inbox; a show follows it unless you turn off "Use my default" in that show's settings and pick its own value.
 
-**The app suggests rules, you accept them.** Casterr watches what you do with each show: what you play, how soon, and what you let expire. When a pattern shows up, a one-line card appears at the top of the Inbox and counts in the "New (N)" row:
+**The app suggests rules, you accept them.** Casterr watches what you do with each show: what you play, how soon, and what you let expire. When a pattern shows up, a one-line card appears at the top of the Inbox and counts in the "Inbox · N new" row:
 
 - "You played the last 4 History Show episodes within a day of release. Auto-queue new ones?"
 - "Tech Weekly: last 3 expired unplayed. Skip, unsubscribe, or keep?"
@@ -90,7 +90,7 @@ One tap in Now Playing bookmarks the current episode and timestamp without pausi
 
 ## Sharing to Casterr
 
-Casterr appears in other apps' share sheets for audio files (MP3, M4A, and WhatsApp and Telegram voice notes) and Apple Podcasts episode links. A shared item plays next, like Play next, and a small card with Cassy says "Up next in your Queue". A shared file stays on this phone in the built-in show "Shared with Casterr", with Cassy as its art, until you delete it there; it never syncs, and other devices don't show it. An Apple Podcasts link finds the episode through Apple's lookup and queues it without following the show, or reuses the episode you already have; the show's page offers Subscribe.
+Casterr appears in other apps' share sheets for audio files (MP3, M4A, and WhatsApp and Telegram voice notes) and Apple Podcasts episode links. A shared item plays next, like Play next, and a small card with Cassy says "Up next in your Queue". A shared file stays on this phone in the built-in show "Shared with Casterr", with Cassy as its art, until you delete it there; it never syncs, and other devices don't show it. An Apple Podcasts link finds the episode through Apple's lookup and queues it without following the show, or reuses the episode you already have; the show's page offers Follow.
 
 ## Sharing from Casterr
 
@@ -107,7 +107,7 @@ Now Playing has a share button with Share Episode and Share Clip; episode rows h
 
 ## Ownership and privacy
 
-No accounts, ads, tracking, or paywalls. Audio comes straight from publishers' feeds. There is no server, so feeds refresh in the background on a best-effort basis and every time you open the app. iCloud sync through CloudKit comes in M8. When two devices change the same episode, the latest move wins, and that includes the Queue order. Changes from another device show when you open the app or pull to refresh.
+No accounts, ads, tracking, or paywalls. Audio comes straight from publishers' feeds. There is no server, so feeds refresh in the background on a best-effort basis and every time you open the app. Casterr syncs through iCloud with CloudKit. When two devices change the same episode, the latest move wins, and that includes the Queue order. Changes from another device show when you open the app or pull to refresh.
 
 ## Primitives
 
@@ -151,7 +151,6 @@ Then Casterr becomes my daily driver, and TestFlight follows.
 
 ## Open questions
 
-- The iTunes Search API is limited to about 20 calls a minute, so M5 search needs debouncing.
 - The name still needs a trademark check and an App Store name check before launch.
 
 ## References

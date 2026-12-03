@@ -104,20 +104,11 @@ extension Library {
 
     /// Whole days until each Inbox episode leaves, rounded up. Episodes whose period is never are left out.
     public func inboxDaysLeft() throws -> [EpisodeKey: Int] {
-        let global = InboxExpiry(storedDays: try settings().expiryDays)
-        let overrides = try modelContext.fetch(FetchDescriptor<Subscription>()).compactMap { record in
-            record.expiryDaysOverride.map {
-                (show: ShowKey(rawValue: record.showKey), expiry: InboxExpiry(storedDays: $0))
-            }
-        }
-        let now = clock()
+        let (now, entries) = try timedInbox()
         var left: [EpisodeKey: Int] = [:]
-        for state in try states(in: .inbox) {
-            let key = EpisodeKey(rawValue: state.episodeKey)
-            let expiry = overrides.first { key.belongs(to: $0.show) }?.expiry ?? global
-            guard case .days(let days) = expiry, let enteredAt = state.movedAt else { continue }
-            let remaining = Double(days) * 86_400 - now.timeIntervalSince(enteredAt)
-            left[key] = max(0, Int((remaining / 86_400).rounded(.up)))
+        for entry in entries {
+            let remaining = Double(entry.days) * 86_400 - now.timeIntervalSince(entry.enteredAt)
+            left[entry.key] = max(0, Int((remaining / 86_400).rounded(.up)))
         }
         return left
     }
@@ -126,6 +117,21 @@ extension Library {
     /// Returns how many expired.
     @discardableResult
     public func expireInbox() throws -> Int {
+        let (now, entries) = try timedInbox()
+        var expired = 0
+        for entry in entries where InboxExpiry.days(entry.days).hasExpired(enteredAt: entry.enteredAt, now: now) {
+            try relocate(entry.state, to: .archive(.expired), reason: .expired(days: entry.days))
+            expired += 1
+        }
+        try modelContext.save()
+        return expired
+    }
+
+    private typealias TimedEntry = (state: EpisodeState, key: EpisodeKey, days: Int, enteredAt: Date)
+
+    /// The current time, and each Inbox episode whose period (its show's, or the global one) is a number of days.
+    /// Episodes whose period is never, or with no move time, are left out.
+    private func timedInbox() throws -> (now: Date, entries: [TimedEntry]) {
         let global = InboxExpiry(storedDays: try settings().expiryDays)
         let overrides = try modelContext.fetch(FetchDescriptor<Subscription>()).compactMap { record in
             record.expiryDaysOverride.map {
@@ -133,17 +139,12 @@ extension Library {
             }
         }
         let now = clock()
-        var expired = 0
-        for state in try states(in: .inbox) {
+        let entries = try states(in: .inbox).compactMap { state -> TimedEntry? in
             let key = EpisodeKey(rawValue: state.episodeKey)
             let expiry = overrides.first { key.belongs(to: $0.show) }?.expiry ?? global
-            guard case .days(let days) = expiry, let enteredAt = state.movedAt,
-                expiry.hasExpired(enteredAt: enteredAt, now: now)
-            else { continue }
-            try relocate(state, to: .archive(.expired), reason: .expired(days: days))
-            expired += 1
+            guard case .days(let days) = expiry, let enteredAt = state.movedAt else { return nil }
+            return (state: state, key: key, days: days, enteredAt: enteredAt)
         }
-        try modelContext.save()
-        return expired
+        return (now, entries)
     }
 }

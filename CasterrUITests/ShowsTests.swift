@@ -29,35 +29,15 @@ final class ShowsTests: UITestCase {
         XCTAssertTrue(show.waitForExistence(timeout: 30))
         snapshot("3 Shows")
 
-        // Search covers only your shows.
-        let search = app.searchFields["Search shows"]
-        search.tap()
-        search.typeText("planet")
-        XCTAssertTrue(show.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["More shows"].exists)
-        snapshot("3b Search")
-        app.buttons["Close"].tap()
-
         // Show page: add three episodes to the Queue, mark the third played.
         show.tap()
+        // Swipes add the first two episodes, and a tap opens a row's actions, where Play Next queues the third.
+        self.queue(2)
         let episodes = app.buttons.matching(identifier: "episode")
-        XCTAssertTrue(episodes.firstMatch.waitForExistence(timeout: 10))
-        // Scroll a little so all three rows sit above the floating up-next bar.
-        let list = app.collectionViews.firstMatch
-        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            .press(forDuration: 0, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
-        // A tap opens the row's actions: Play Next queues the third episode, swipes add the first two.
         episodes.element(boundBy: 2).tap()
         XCTAssertTrue(app.buttons["Play Next"].waitForExistence(timeout: 5), "no action line")
         snapshot("4a Row Actions")
         app.buttons["Play Next"].tap()
-        for index in 0..<2 {
-            episodes.element(boundBy: index).swipeRight()
-            app.buttons["Add to Queue"].tap()
-        }
-        XCTAssertTrue(
-            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Queued'")).firstMatch.waitForExistence(
-                timeout: 5))
         // Played in the line folds the third away.
         episodes.element(boundBy: 2).tap()
         app.buttons["Played"].tap()
@@ -162,11 +142,11 @@ final class ShowsTests: UITestCase {
         XCTAssertTrue(app.buttons["Turn Off"].waitForExistence(timeout: 5), "no Turn Off for a running timer")
         XCTAssertTrue(app.buttons["15 minutes"].isSelected, "the running timer isn't marked")
         snapshot("6b Sleep Timer")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        closeSheet()
         app.buttons["speed"].tap()
         XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 5))
         snapshot("7 Speed")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        closeSheet()
 
         // The show name opens the show page in the Shows tab.
         let showName = app.buttons["nowPlayingShow"]

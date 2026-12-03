@@ -79,7 +79,7 @@ struct BookmarksView: View {
                     } footer: {
                         if !canPlay {
                             Text(
-                                group[0].episodeKey.rawValue.hasPrefix(ShowKey.shared.rawValue + "|")
+                                group[0].episodeKey.belongs(to: .shared)
                                     ? "This shared file isn't on this iPhone, so it can't play."
                                     : "No longer in the feed, so it can't play.")
                         }

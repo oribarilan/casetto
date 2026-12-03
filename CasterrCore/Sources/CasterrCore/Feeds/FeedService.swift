@@ -188,9 +188,9 @@ public struct FeedService: Sendable {
 
     static func describe(_ error: any Error) -> String {
         switch error {
-        case SubscribeError.invalidURL: "Not a web address"
-        case SubscribeError.notAPodcast: "Not a podcast feed"
-        case SubscribeError.unreachable: "Couldn't reach the feed"
+        case SubscribeError.invalidURL: BugReport.FeedErrorKind.invalidURL.rawValue
+        case SubscribeError.notAPodcast: BugReport.FeedErrorKind.notAPodcast.rawValue
+        case SubscribeError.unreachable: BugReport.FeedErrorKind.unreachable.rawValue
         default: error.localizedDescription
         }
     }

@@ -190,7 +190,7 @@ public final class Player {
         return (mean(0.25, -1), mean(0.35, 0.1))
     }
 
-    public func setSpeed(_ newSpeed: PlaybackSpeed) {
+    private func setSpeed(_ newSpeed: PlaybackSpeed) {
         speed = newSpeed
         if isPlaying { engine.play(rate: speed.value) }
     }

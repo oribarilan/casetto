@@ -28,10 +28,6 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 - [ ] A 15-minute sleep timer counts down on the moon button with the phone locked and unlocked, and playback pauses when it reaches 0:00.
 - [ ] Export All and an episode's export arrive in Files or a notes app as Markdown files through the share sheet.
 
-## CarPlay
-
-- [ ] Needs Apple's CarPlay audio entitlement on the App ID first. In a real car or a CarPlay head unit: the Queue list shows with art and the playing marker, tapping an episode plays it and opens Now Playing, the car's play, pause, and skip controls work, Speed steps by 0.1x and is saved for that show, and Bookmark fills for 2 seconds and the bookmark appears on the phone.
-
 ## Back a Beat
 
 - [ ] With headphones, pause a talk show mid-sentence about 10 times (Pause button, headphones, lock screen, and once with a phone call) and resume each time. Playback restarts at a pause between phrases, not inside a word, a few seconds back. Do it once on a downloaded episode and once on a streamed one, and once at 1.5x.
@@ -82,59 +78,59 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 ## Download on cellular
 
-- On cellular, play an Inbox episode that isn't downloaded: its Queue row reads "Playing" with no "Waiting for Wi-Fi", and its line offers Download.
-- On cellular, tap Download on the second Queue row: Cassy says "Downloading on cellular" with the size, only that row says "Downloading" with a rising percent, the third keeps "Waiting for Wi-Fi", and the file finishes.
-- On Wi-Fi, and in Airplane Mode, no line offers Download.
+- [ ] On cellular, play an Inbox episode that isn't downloaded: its Queue row reads "Playing" with no "Waiting for Wi-Fi", and its line offers Download.
+- [ ] On cellular, tap Download on the second Queue row: Cassy says "Downloading on cellular" with the size, only that row says "Downloading" with a rising percent, the third keeps "Waiting for Wi-Fi", and the file finishes.
+- [ ] On Wi-Fi, and in Airplane Mode, no line offers Download.
 
 ## Download size
 
-- In Settings, Keep downloaded shows "About … MB for the top 3." Tap 1, 5 and 10: the line follows, and for the current choice it's close to "Downloaded episodes" in Storage once the downloads finish.
+- [ ] In Settings, Keep downloaded shows "About … MB for the top 3." Tap 1, 5 and 10: the line follows, and for the current choice it's close to "Downloaded episodes" in Storage once the downloads finish.
 
 ## What's New
 
-- Install a TestFlight build with a higher version over an older one: about a second after launch Cassy says "I learned some new tricks." and See opens What's New with only the new versions. Relaunch: no toast.
-- Settings ends with About, "Version …" and the build number as the TestFlight build number; tapping it lists every version.
+- [ ] Install a TestFlight build with a higher version over an older one: about a second after launch Cassy says "I learned some new tricks." and See opens What's New with only the new versions. Relaunch: no toast.
+- [ ] Settings ends with About, "Version …" and the build number as the TestFlight build number; tapping it lists every version.
 
 ## Headphone and car buttons
 
-- With AirPods in and an episode playing, double press: a chime plays over the episode, playback continues, and the bookmark is in Bookmarks. Triple press: playback goes back 15. Repeat with silent mode on: the chime still plays.
-- While an episode plays, the lock screen and Dynamic Island show the 15 and 30 buttons, not next and previous track.
-- In Settings, set Triple press to Skip forward 30: the next triple press skips forward. On a second iPhone on the same iCloud account, the choice arrives after a sync.
-- In the car: the steering wheel's next and previous buttons follow the two choices, and the CarPlay Dashboard still shows 15 and 30.
+- [ ] With AirPods in and an episode playing, double press: a chime plays over the episode, playback continues, and the bookmark is in Bookmarks. Triple press: playback goes back 15. Repeat with silent mode on: the chime still plays.
+- [ ] While an episode plays, the lock screen and Dynamic Island show the 15 and 30 buttons, not next and previous track.
+- [ ] In Settings, set Triple press to Skip forward 30: the next triple press skips forward. On a second iPhone on the same iCloud account, the choice arrives after a sync.
+- [ ] In the car: the steering wheel's next and previous buttons follow the two choices, and the CarPlay Dashboard still shows 15 and 30.
 
 ## Show page while loading
 
-- On cellular, open a show from Find Shows that you don't follow: its name, host and art show at once, the description and four episode rows shimmer, and then they fill in without the Follow button or the Episodes heading moving. The art doesn't flash or reload. Repeat in dark mode and with Reduce Motion on (the placeholders stay still).
+- [ ] On cellular, open a show from Find Shows that you don't follow: its name, host and art show at once, the description and four episode rows shimmer, and then they fill in without the Follow button or the Episodes heading moving. The art doesn't flash or reload. Repeat in dark mode and with Reduce Motion on (the placeholders stay still).
 
 ## Long episode lists
 
-- Open a show you follow with a long history (The Joe Rogan Experience has about 2,800 episodes): the page opens without a pause, scrolling is smooth, and the list ends after 30 episodes with "Show older episodes". Tap it: 30 more appear below without the list jumping. Open Played on a show with many played episodes: it works the same, and its count still counts all of them.
+- [ ] Open a show you follow with a long history (The Joe Rogan Experience has about 2,800 episodes): the page opens without a pause, scrolling is smooth, and the list ends after 30 episodes with "Show older episodes". Tap it: 30 more appear below without the list jumping. Open Played on a show with many played episodes: it works the same, and its count still counts all of them.
 
 ## Instant controls
 
-- On a show page, open the new episodes settings and tap each tile, "Use my default", and a day: each lights up the moment you tap, on a show with a long history too.
-- Follow a big show from Find Shows and from its page: the button says Following at once, and the episodes arrive a few seconds later. In Airplane Mode, Follow goes back to Follow. Star and Unstar flip at once in both places.
-- In Settings, tap a new value for Remove unplayed episodes after, Keep downloaded, and Default speed: each shows at once.
+- [ ] On a show page, open the new episodes settings and tap each tile, "Use my default", and a day: each lights up the moment you tap, on a show with a long history too.
+- [ ] Follow a big show from Find Shows and from its page: the button says Following at once, and the episodes arrive a few seconds later. In Airplane Mode, Follow goes back to Follow. Star and Unstar flip at once in both places.
+- [ ] In Settings, tap a new value for Remove unplayed episodes after, Keep downloaded, and Default speed: each shows at once.
 
 ## Follow and Star spin
 
-- In Find Shows, tap the star on a show you don't follow: the star turns as it fills and the + turns into the check. Tap the + on another show: only the check turns in. Unstar and Unfollow swap without spinning.
-- On a show page, tap Follow, then Star: each icon spins in. Tap Starred: no spin. Go back and open the page again: Following and Starred show without spinning.
-- With Reduce Motion on (Settings > Accessibility > Motion), Follow and Star change without spinning.
-- In light and dark mode, Following looks the same as before: a pale tangerine capsule with tangerine text.
-- Tap Following: the Unfollow question opens pointing at the button.
+- [ ] In Find Shows, tap the star on a show you don't follow: the star turns as it fills and the + turns into the check. Tap the + on another show: only the check turns in. Unstar and Unfollow swap without spinning.
+- [ ] On a show page, tap Follow, then Star: each icon spins in. Tap Starred: no spin. Go back and open the page again: Following and Starred show without spinning.
+- [ ] With Reduce Motion on (Settings > Accessibility > Motion), Follow and Star change without spinning.
+- [ ] In light and dark mode, Following looks the same as before: a pale tangerine capsule with tangerine text.
+- [ ] Tap Following: the Unfollow question opens pointing at the button.
 
 ## Tappable polish
 
-- Open a show with a long description: two lines, then Show more. Tap anywhere on the text: it opens, with Show less. Tap again: it folds.
-- Open a show whose description fits in two lines: no Show more, and tapping it does nothing.
-- On Find Shows with the phone's region outside the United States, the country in "Popular now" is tangerine, like the chevron.
-- In Settings, "What's New" in the About row is tangerine. In light and dark mode, all three are easy to read.
+- [ ] Open a show with a long description: two lines, then Show more. Tap anywhere on the text: it opens, with Show less. Tap again: it folds.
+- [ ] Open a show whose description fits in two lines: no Show more, and tapping it does nothing.
+- [ ] On Find Shows with the phone's region outside the United States, the country in "Popular now" is tangerine, like the chevron.
+- [ ] In Settings, "What's New" in the About row is tangerine. In light and dark mode, all three are easy to read.
 
 ## Show page controls
 
-- On a show you don't follow, tap Follow: the New episodes rows appear at once and fade in while the episodes slide down, with no jump, and the button fades to a grey Following as the plus spins into the check. Unfollow: the rows fade out and the episodes slide up. Pick a new choice in each menu: the value cross-fades. With Reduce Motion on, nothing slides or spins.
-- Follow, Following and the round Star look right in light and dark mode, and the filled star is tangerine.
+- [ ] On a show you don't follow, tap Follow: the New episodes rows appear at once and fade in while the episodes slide down, with no jump, and the button fades to a grey Following as the plus spins into the check. Unfollow: the rows fade out and the episodes slide up. Pick a new choice in each menu: the value cross-fades. With Reduce Motion on, nothing slides or spins.
+- [ ] Follow, Following and the round Star look right in light and dark mode, and the filled star is tangerine.
 
 ## Inbox card
 
@@ -156,7 +152,7 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 ## Report a Bug
 
 - [x] (2026-12-02) Run Casterr from Xcode on the iPhone and choose Debug > Simulate MetricKit Payloads. Open Settings > Report a Bug > See and Share Report: the report lists a freeze or crash with versions, a duration or exception type, and code addresses, and nothing with your region, show names or addresses. The model line says your iPhone (for example iPhone18,1).
-- Share the report to Files, then tap Open a Bug on GitHub: Safari opens the bug form with the versions filled in, and the file drags into "Report from Casterr".
+- [ ] Share the report to Files, then tap Open a Bug on GitHub: Safari opens the bug form with the versions filled in, and the file drags into "Report from Casterr".
 
 ## AirPlay
 

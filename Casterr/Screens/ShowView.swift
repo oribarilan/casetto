@@ -28,7 +28,6 @@ struct ShowView: View {
     @State private var showingPlayed = false
     /// Where an unfollowed show's feed came from, for Follow.
     @State private var cachedFeedURL: URL?
-    /// Following, unfollowing, or starring is under way.
     /// The newest save, which runs after the ones before it, and how many are still running.
     /// A tap is never dropped: each waits its turn, and the buttons show the latest choice until the last one lands.
     @State private var lastSave: Task<Void, Never>?
@@ -531,7 +530,6 @@ struct ShowView: View {
     }
 }
 
-/// A wide capsule button under the show header: filled while it invites an action, soft once it's on.
 /// Two lines of the show's description. When it's cut off, Show more sits under it and the whole description
 /// toggles it; a description that fits shows in full with nothing to tap.
 private struct ShowDescription: View {
@@ -579,6 +577,7 @@ private struct ShowDescription: View {
     }
 }
 
+/// A wide capsule button under the show header: filled while it invites an action, soft once it's on.
 private struct ShowPageButton: View {
     let title: String
     let symbol: String

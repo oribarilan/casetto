@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// Downloaded episode files. A file exists only once its download is complete,
@@ -12,19 +11,12 @@ public struct DownloadStore: Sendable {
 
     /// `Application Support/Downloads`, excluded from iCloud backup.
     public static func standard() throws -> DownloadStore {
-        var folder = try FileManager.default.url(
-            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
-        ).appending(path: "Downloads", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try folder.setResourceValues(values)
-        return DownloadStore(folder: folder)
+        DownloadStore(folder: try FileManager.default.supportFolderWithoutBackup(named: "Downloads"))
     }
 
     /// The file name without its extension: the SHA-256 hex of the episode key.
     public static func stem(for key: EpisodeKey) -> String {
-        SHA256.hash(data: Data(key.rawValue.utf8)).map { String(format: "%02x", $0) }.joined()
+        key.rawValue.sha256Hex
     }
 
     /// Where the episode's file goes. Keeps the audio URL's extension, which `AVPlayer` uses to detect the type.

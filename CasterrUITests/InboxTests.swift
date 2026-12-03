@@ -100,7 +100,7 @@ final class InboxTests: UITestCase {
         let list = app.collectionViews.firstMatch
         list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
             .press(forDuration: 0, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
-        sleep(3)
+        XCTAssertTrue(app.buttons["cassyToast"].waitForExistence(timeout: 30))
         app.buttons["Inbox · 1 new"].tap()
         XCTAssertTrue(app.staticTexts["Skip new Planet Money episodes?"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["More options"].exists)
@@ -126,10 +126,7 @@ final class InboxTests: UITestCase {
         app.launch()
 
         app.tabBars.buttons["Shows"].tap()
-        for address in [feed, "https://feeds.npr.org/510325/podcast.xml", "https://feeds.npr.org/510318/podcast.xml"] {
-            subscribe(to: address)
-            XCTAssertTrue(app.navigationBars["Add Show"].waitForNonExistence(timeout: 30))
-        }
+        follow([feed, indicatorFeed, upFirstFeed])
         app.tabBars.buttons["Queue"].tap()
         let newRow = app.buttons["Inbox · 3 new"]
         XCTAssertTrue(newRow.waitForExistence(timeout: 30))

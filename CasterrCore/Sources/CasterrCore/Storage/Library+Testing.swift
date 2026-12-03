@@ -1,8 +1,18 @@
 import Foundation
 import SwiftData
 
-/// Raw inserts that stand in for records another device created before syncing. Internal, for tests.
+/// Raw inserts that stand in for records another device created before syncing, and other test-only changes.
+/// Internal, for tests.
 extension Library {
+    /// Deletes all feed data. User data is untouched and re-attaches on the next fetch.
+    /// Keeps the built-in Shared with Casterr show: its episodes can't be fetched again.
+    func wipeFeedCache() throws {
+        let shared = ShowKey.shared.rawValue
+        try modelContext.delete(model: EpisodeRecord.self, where: #Predicate { $0.showKey != shared })
+        try modelContext.delete(model: ShowRecord.self, where: #Predicate { $0.key != shared })
+        try modelContext.save()
+    }
+
     func insertStateForTesting(_ key: EpisodeKey, place: Place?, queuePosition: Int? = nil, firstPlayedAt: Date? = nil)
         throws
     {
@@ -12,14 +22,14 @@ extension Library {
         state.queuePosition = queuePosition
         state.firstPlayedAt = firstPlayedAt
         state.moveReason = MoveReason.listener.stored
-        state.movedAt = now()
+        state.movedAt = clock()
         modelContext.insert(state)
         try modelContext.save()
     }
 
     func insertSubscriptionForTesting(_ show: ShowKey) throws {
         let subscription = Subscription(showKey: show.rawValue, feedURL: URL(string: show.rawValue)!)
-        subscription.subscribedAt = now()
+        subscription.subscribedAt = clock()
         modelContext.insert(subscription)
         try modelContext.save()
     }

@@ -1,15 +1,7 @@
 import Foundation
-import Synchronization
 import Testing
 
 @testable import CasterrCore
-
-/// A clock the tests move forward by hand.
-private final class TestClock: Sendable {
-    private let date = Mutex(Date(timeIntervalSince1970: 1_800_000_000))
-    var now: Date { date.withLock { $0 } }
-    func advance(days: Double) { date.withLock { $0 += days * 86_400 } }
-}
 
 private let showA = ShowKey(feedURL: URL(string: "https://a.example.com/feed")!)!
 private let showB = ShowKey(feedURL: URL(string: "https://b.example.com/feed")!)!

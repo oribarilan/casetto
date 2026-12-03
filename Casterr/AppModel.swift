@@ -27,8 +27,6 @@ final class AppModel {
     var bookmarksPath: [Route] = []
     /// Cassy's current toast.
     var cassyToast: CassyMessage?
-    /// True while feeds refresh, so the Queue can show Cassy loading.
-    private(set) var refreshing = false
     /// How much of a refresh is done, from 0 to 1, while one runs. Nil otherwise.
     private(set) var refreshProgress: Double?
     /// Each running download's share done; nil inside when its size is unknown.
@@ -65,7 +63,6 @@ final class AppModel {
     /// The first Queue episode, for the bar shown while nothing is playing.
     private(set) var upNext: UpNext?
     @ObservationIgnored private var nowPlaying: MediaSession<NowPlayingBridge>?
-    @ObservationIgnored private var eventTasks: [Task<Void, Never>] = []
     @ObservationIgnored private var syncTask: Task<Void, Never>?
     /// The one model for the phone and the car screen. UI tests launch with an empty in-memory library.
     static let shared = try! AppModel(inMemory: ProcessInfo.processInfo.arguments.contains("-uiTesting"))
@@ -106,12 +103,8 @@ final class AppModel {
 
     /// Refreshes, then, when `announce` is on and something moved, Cassy sums it up. Tapping her opens the Inbox.
     func refresh(announce: Bool = true) async {
-        refreshing = true
         refreshProgress = 0
-        defer {
-            refreshing = false
-            refreshProgress = nil
-        }
+        defer { refreshProgress = nil }
         let summary = try? await feeds.refreshAll { [weak self] done, total in
             Task { @MainActor in
                 guard let self, let current = self.refreshProgress else { return }
@@ -169,9 +162,7 @@ final class AppModel {
 
     private func performSync() async {
         // Shared files are already on the device.
-        let queue = ((try? await library.playableQueue()) ?? []).filter {
-            $0.rawValue.hasPrefix(ShowKey.shared.rawValue + "|") == false
-        }
+        let queue = ((try? await library.playableQueue()) ?? []).filter { !$0.belongs(to: .shared) }
         let keep = (try? await library.downloadCount()) ?? 0
         let running = await downloader.running()
         let plan = DownloadPlan.make(
@@ -396,34 +387,32 @@ final class AppModel {
     /// because a finished episode leaves the Queue and its file goes.
     private func observeDownloadsAndPlayer() {
         let player = player
-        eventTasks += [
-            Task { [weak self] in
-                for await _ in NotificationCenter.default.notifications(named: Downloader.didSave) {
-                    self?.bump(.downloads)
-                }
-            },
-            Task { [weak self] in
-                for await _ in Observations({ player.episode?.key }) {
-                    await self?.syncDownloads()
-                    await self?.loadUpNext()
-                }
-            },
-            // Playback failed or the episode can't stream offline: Cassy says so in her toast.
-            Task { [weak self] in
-                for await message in Observations({ player.errorMessage }) {
-                    if let message { self?.cassyToast = CassyMessage(job: .error, text: message) }
-                }
-            },
-            // The Queue ran out: Cassy offers to look for more.
-            Task { [weak self] in
-                for await ranOut in Observations({ player.queueRanOutAt }) where ranOut != nil {
-                    self?.cassyToast = CassyMessage(
-                        job: .asleep, text: "That's the lot. Want me to check for new episodes?",
-                        actionTitle: "Check Now"
-                    ) { [weak self] in await self?.refresh() }
-                }
-            },
-        ]
+        Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: Downloader.didSave) {
+                self?.bump(.downloads)
+            }
+        }
+        Task { [weak self] in
+            for await _ in Observations({ player.episode?.key }) {
+                await self?.syncDownloads()
+                await self?.loadUpNext()
+            }
+        }
+        // Playback failed or the episode can't stream offline: Cassy says so in her toast.
+        Task { [weak self] in
+            for await message in Observations({ player.errorMessage }) {
+                if let message { self?.cassyToast = CassyMessage(job: .error, text: message) }
+            }
+        }
+        // The Queue ran out: Cassy offers to look for more.
+        Task { [weak self] in
+            for await ranOut in Observations({ player.queueRanOutAt }) where ranOut != nil {
+                self?.cassyToast = CassyMessage(
+                    job: .asleep, text: "That's the lot. Want me to check for new episodes?",
+                    actionTitle: "Check Now"
+                ) { [weak self] in await self?.refresh() }
+            }
+        }
     }
 
     private func startNowPlaying() {
@@ -440,30 +429,28 @@ final class AppModel {
     private func observeAudioSession() {
         let center = NotificationCenter.default
         let player = player
-        eventTasks = [
-            Task {
-                for await note in center.notifications(named: AVAudioSession.didBecomeInactiveNotification) {
-                    let context =
-                        note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
-                    if context?.source == .system { try? await player.pause() }
-                }
-            },
-            Task {
-                for await note in center.notifications(named: AVAudioSession.resumptionRecommendationNotification) {
-                    let context =
-                        note.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext
-                    if context?.recommendation == .shouldResume { try? await player.resume() }
-                }
-            },
-            Task {
-                for await note in center.notifications(named: AVAudioSession.routeChangeNotification) {
-                    guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
-                        AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable
-                    else { continue }
-                    try? await player.pause()
-                }
-            },
-        ]
+        Task {
+            for await note in center.notifications(named: AVAudioSession.didBecomeInactiveNotification) {
+                let context =
+                    note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
+                if context?.source == .system { try? await player.pause() }
+            }
+        }
+        Task {
+            for await note in center.notifications(named: AVAudioSession.resumptionRecommendationNotification) {
+                let context =
+                    note.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext
+                if context?.recommendation == .shouldResume { try? await player.resume() }
+            }
+        }
+        Task {
+            for await note in center.notifications(named: AVAudioSession.routeChangeNotification) {
+                guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                    AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable
+                else { continue }
+                try? await player.pause()
+            }
+        }
     }
 }
 

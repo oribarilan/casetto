@@ -37,7 +37,7 @@ final class SmokeTests: UITestCase {
         let useDefault = app.switches["useMyDefault"]
         XCTAssertEqual(useDefault.value as? String, "1")
         slider.adjust(toNormalizedSliderPosition: 1.0)
-        XCTAssertTrue(waitForValue("0", of: useDefault), "moving the slider left Use my default on")
+        XCTAssertTrue(useDefault.waitForValue("0"), "moving the slider left Use my default on")
         closeSheet()
         let speed = app.buttons["speed"]
         let atDoubleSpeed = speed.wait(for: \.label, toEqual: "2.0×", timeout: 10)
@@ -60,14 +60,14 @@ final class SmokeTests: UITestCase {
         let picker = app.segmentedControls["voiceBoostPicker"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5), "no voice boost sheet")
         picker.buttons["On"].tap()
-        XCTAssertTrue(waitForValue("0", of: useDefault), "picking On left Use my default on")
+        XCTAssertTrue(useDefault.waitForValue("0"), "picking On left Use my default on")
         closeSheet()
-        XCTAssertTrue(waitForValue("On", of: boost), "voice boost says \(boost.value ?? "nil")")
+        XCTAssertTrue(boost.waitForValue("On"), "voice boost says \(boost.value ?? "nil")")
         boost.tap()
         XCTAssertTrue(useDefault.waitForExistence(timeout: 5))
         useDefault.switches.firstMatch.tap()
         closeSheet()
-        XCTAssertTrue(waitForValue("Off", of: boost), "voice boost says \(boost.value ?? "nil")")
+        XCTAssertTrue(boost.waitForValue("Off"), "voice boost says \(boost.value ?? "nil")")
 
         // The played episode is playing at the top of the Queue.
         app.swipeDown(velocity: .fast)
@@ -83,18 +83,6 @@ final class SmokeTests: UITestCase {
         boostDefault.switches.firstMatch.tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["miniPlayer"].tap()
-        XCTAssertTrue(waitForValue("On", of: boost), "voice boost says \(boost.value ?? "nil")")
-    }
-
-    /// Closes a control sheet by tapping above it.
-    @MainActor
-    private func closeSheet() {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
-    }
-
-    @MainActor
-    private func waitForValue(_ value: String, of element: XCUIElement) -> Bool {
-        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
-        return XCTWaiter().wait(for: [matches], timeout: 5) == .completed
+        XCTAssertTrue(boost.waitForValue("On"), "voice boost says \(boost.value ?? "nil")")
     }
 }

@@ -317,7 +317,8 @@ struct SleepTimerTests {
     }
 
     @Test func cancelledTimerKeepsPlaying() async throws {
-        let h = try await Harness(sleep: { try await Task.sleep(for: .seconds($0.components.seconds)) })
+        // A timer that isn't cancelled fires at once.
+        let h = try await Harness(sleep: { _ in try Task.checkCancellation() })
         try await h.player.play(h.episodes[0].key)
         h.player.setSleepTimer(.duration(.seconds(15 * 60)))
         h.player.setSleepTimer(nil)

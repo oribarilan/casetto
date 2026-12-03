@@ -43,7 +43,7 @@ import SwiftData
 }
 
 // MARK: User data: follows the CloudKit rules (no unique attributes,
-// every property optional or defaulted, no relationships) so M8 can sync it.
+// every property optional or defaulted, no relationships), because it syncs through iCloud.
 
 @Model final class Subscription {
     var showKey: String = ""
@@ -90,7 +90,7 @@ import SwiftData
     var speed: Double = 1.0
     var voiceBoost: Bool = false
     /// Days, with 0 for never.
-    var expiryDays: Int = 14
+    var expiryDays: Int = InboxExpiry.standard.storedDays
     /// How many Queue episodes to keep downloaded, with 0 for Off.
     var downloadCount: Int = 3
     /// `ButtonAction` raw values for the AirPods double and triple press.

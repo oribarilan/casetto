@@ -34,7 +34,7 @@ Check the name Casterr for trademarks and on the App Store before launch. Not st
 
 ## Email for bug reports (added 2026-11-28)
 
-Let a listener without a GitHub account send the Report a Bug file, for example by email. Not started. It waits for the bug report (change `bug-report`), and it needs a public address in the app.
+Let a listener without a GitHub account send the Report a Bug file, for example by email. Not started. It waits only for a public email address in the app.
 
 ## Status words in Now Playing (added 2026-12-02)
 

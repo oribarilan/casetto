@@ -286,7 +286,6 @@ extension String {
     }
 }
 
-/// Off: a moon. On: the time left, or "End" for the end of the episode, on a white button.
 private enum ControlSheetKind: Identifiable {
     case speed, voiceBoost, sleepTimer
     var id: Self { self }

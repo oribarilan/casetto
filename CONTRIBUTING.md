@@ -24,7 +24,9 @@ xcodegen generate
 open Casterr.xcodeproj
 ```
 
-The simulator needs no setup. To run on your own iPhone, change the bundle IDs and the App Group in `project.yml` and the `.entitlements` files from `sh.oribi` to your own, then pick your team in Xcode's Signing settings.
+The simulator needs no setup. To run on your own iPhone, change the bundle IDs and the App Group from `sh.oribi` to your own. They're in `project.yml` and the `.entitlements` files, and also in two places in the code: the `appGroup` constant in `CasterrCore/Sources/CasterrCore/SharedDrop.swift`, and the share extension ID in `Casterr/Screens/ClipEditor.swift`. Then pick your team in Xcode's Signing settings.
+
+Sync needs your own iCloud container. Create one in your Apple Developer account and put its name in the `.entitlements` files.
 
 Run the core tests (feeds, storage, triage) on your Mac:
 

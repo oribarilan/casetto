@@ -94,32 +94,28 @@ private struct CassyTipBubble: View {
     let tailOnTop: Bool
     let close: () -> Void
 
-    static let cream = Color(red: 1, green: 0.957, blue: 0.925)
-    static let ink = Color(red: 0.227, green: 0.078, blue: 0.02)
-    static let orange = Color(red: 1, green: 0.353, blue: 0.122)
-
     var body: some View {
         let shape = TipShape(tailX: tailX, tailOnTop: tailOnTop)
         HStack(alignment: .top, spacing: 8) {
             Text(text)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Self.ink)
+                .foregroundStyle(Color.onTangerine)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Dismiss tip", systemImage: "xmark", action: close)
                 .labelStyle(.iconOnly)
                 .font(.caption2.weight(.bold))
-                .foregroundStyle(Self.ink.opacity(0.6))
+                .foregroundStyle(Color.onTangerine.opacity(0.6))
                 .frame(width: 22, height: 22)
-                .background(Self.ink.opacity(0.1), in: .circle)
+                .background(Color.onTangerine.opacity(0.1), in: .circle)
                 .buttonStyle(.plain)
         }
         .padding(.horizontal, 12)
         .padding(.top, tailOnTop ? TipShape.tail + 10 : 10)
         .padding(.bottom, tailOnTop ? 10 : TipShape.tail + 10)
         .background {
-            shape.fill(Self.orange).offset(x: 3, y: 3)
-            shape.fill(Self.cream)
-            shape.stroke(Self.ink, lineWidth: 2)
+            shape.fill(Color.cassyOrange).offset(x: 3, y: 3)
+            shape.fill(Color.cassyCream)
+            shape.stroke(Color.onTangerine, lineWidth: 2)
         }
         .accessibilityElement(children: .contain)
     }

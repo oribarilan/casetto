@@ -49,7 +49,26 @@ struct InboxView: View {
             }
             if shown.count > 1 {
                 Section {
-                    ForEach(shown.dropFirst(), id: \.key) { row($0) }
+                    ForEach(shown.dropFirst(), id: \.key) { episode in
+                        row(episode)
+                            .swipeActions(edge: .leading) {
+                                Button("Add to Queue", systemImage: "text.badge.plus") {
+                                    Task {
+                                        await model.change(.episodes) {
+                                            try await model.library.addToQueue(episode.key)
+                                        }
+                                    }
+                                }
+                                .tint(.accentColor)
+                            }
+                            .swipeActions(edge: .trailing) {
+                                Button("Remove", systemImage: "minus.circle", role: .destructive) {
+                                    Task {
+                                        await model.change(.episodes) { try await model.library.dismiss(episode.key) }
+                                    }
+                                }
+                            }
+                    }
                 } header: {
                     Text("Also new · \(shown.count - 1)")
                 } footer: {
@@ -103,9 +122,9 @@ struct InboxView: View {
         }
     }
 
-    /// The newest episode on its card, which swipes itself, or a row with the List's swipes.
-    @ViewBuilder private func row(_ episode: EpisodeInfo, card: CardSwipe? = nil) -> some View {
-        let row = EpisodeRow(
+    /// The newest episode on its card, which swipes itself, or a row that the caller gives the List's swipes.
+    private func row(_ episode: EpisodeInfo, card: CardSwipe? = nil) -> some View {
+        EpisodeRow(
             episode: episode, identifier: card == nil ? "inboxItem" : "inboxCard", move: moves[episode.key],
             starred: starredShows.contains(episode.showKey),
             download: model.downloadState(episode), progress: progress[episode.key] ?? 0,
@@ -115,22 +134,6 @@ struct InboxView: View {
             actions: actions(episode), card: card
         )
         .cassyTipTarget("inboxRow.\(episode.key.rawValue)")
-        if card != nil {
-            row
-        } else {
-            row
-                .swipeActions(edge: .leading) {
-                    Button("Add to Queue", systemImage: "text.badge.plus") {
-                        Task { await model.change(.episodes) { try await model.library.addToQueue(episode.key) } }
-                    }
-                    .tint(.accentColor)
-                }
-                .swipeActions(edge: .trailing) {
-                    Button("Remove", systemImage: "minus.circle", role: .destructive) {
-                        Task { await model.change(.episodes) { try await model.library.dismiss(episode.key) } }
-                    }
-                }
-        }
     }
 
     /// The card has flown off: the next episode takes it at once, and its row leaves the list.
@@ -184,7 +187,7 @@ struct InboxView: View {
 }
 
 /// A suggestion to change a show's level. Nothing changes without a tap. One button accepts;
-/// the corner ✕ or a swipe left dismisses for 30 days; "…" holds Never ask and, for an ignored show, Unsubscribe.
+/// the corner ✕ or a swipe left dismisses for 30 days; "…" holds Never ask and, for an ignored show, Unfollow.
 private struct RuleCardRow: View {
     @Environment(AppModel.self) private var model
     let card: RuleCard
@@ -263,47 +266,5 @@ private struct RuleCardRow: View {
     private func act(_ work: @escaping () async throws -> Void) {
         // A card sets the show's level, hides the card, or unfollows, which removes its Inbox episodes.
         Task { await model.change([.follows, .episodes], work) }
-    }
-}
-
-extension InboxExpiry {
-    var title: String {
-        switch self {
-        case .days(let days): days == 1 ? "1 day" : "\(days) days"
-        case .never: "Never"
-        }
-    }
-}
-
-extension TriageLevel {
-    var title: String {
-        switch self {
-        case .inbox: "Inbox"
-        case .autoQueue: "Add to Queue"
-        case .playNext: "Play Next"
-        case .skip: "Skip"
-        }
-    }
-}
-
-/// An empty state with Cassy above a heavy title, a line of copy, and optional actions.
-struct CassyEmptyState<Actions: View>: View {
-    let job: CassyJob
-    let title: String
-    let message: String
-    @ViewBuilder let actions: () -> Actions
-
-    var body: some View {
-        VStack(spacing: 10) {
-            CassyView(job: job, size: 150)
-            Text(title)
-                .font(.title2.weight(.black))
-                .multilineTextAlignment(.center)
-            Text(message)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            actions().padding(.top, 6)
-        }
-        .padding(.horizontal, 32)
     }
 }

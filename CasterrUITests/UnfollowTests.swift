@@ -10,10 +10,7 @@ final class UnfollowTests: UITestCase {
         app.launch()
 
         app.tabBars.buttons["Shows"].tap()
-        for address in [feed, "https://feeds.npr.org/510325/podcast.xml"] {
-            subscribe(to: address)
-            XCTAssertTrue(app.navigationBars["Add Show"].waitForNonExistence(timeout: 30))
-        }
+        follow([feed, indicatorFeed])
 
         // From a tile: queue 2 Planet Money episodes, then unfollow and remove them.
         let tile = app.buttons["Planet Money, NPR"]
@@ -38,30 +35,6 @@ final class UnfollowTests: UITestCase {
         app.buttons["Unfollow and Remove"].tap()
         XCTAssertTrue(app.buttons["Follow"].waitForExistence(timeout: 5), "the page lost Follow after unfollowing")
         assertQueueEmpty()
-    }
-
-    /// Adds the show page's first `count` episodes to the Queue with a swipe.
-    @MainActor
-    private func queue(_ count: Int) {
-        let episodes = app.buttons.matching(identifier: "episode")
-        XCTAssertTrue(episodes.firstMatch.waitForExistence(timeout: 10))
-        // Scroll a little so the rows sit above the floating up-next bar, which a swipe would otherwise tap.
-        let list = app.collectionViews.firstMatch
-        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            .press(forDuration: 0, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
-        let add = app.buttons["Add to Queue"]
-        for index in 0..<count {
-            // A swipe right after the last one's animation can miss, so it tries once more.
-            for _ in 0..<2 where !add.exists {
-                episodes.element(boundBy: index).swipeRight()
-                _ = add.waitForExistence(timeout: 3)
-            }
-            add.tap()
-            XCTAssertTrue(add.waitForNonExistence(timeout: 3))
-        }
-        XCTAssertTrue(
-            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Queued'")).firstMatch.waitForExistence(
-                timeout: 5))
     }
 
     @MainActor

@@ -40,7 +40,7 @@ extension Library {
     public func saveFeed(_ feed: ParsedShow, for showKey: ShowKey) throws {
         let raw = showKey.rawValue
         let show =
-            try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw })).first
+            try showRecord(showKey)
             ?? {
                 let new = ShowRecord(key: raw, title: feed.title)
                 modelContext.insert(new)
@@ -81,9 +81,7 @@ extension Library {
     }
 
     public func recordRefreshFailure(_ showKey: ShowKey, error: String) throws {
-        let raw = showKey.rawValue
-        try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw })).first?
-            .lastRefreshError = error
+        try showRecord(showKey)?.lastRefreshError = error
         try modelContext.save()
     }
 
@@ -106,8 +104,7 @@ extension Library {
     }
 
     public func show(_ showKey: ShowKey) throws -> ShowInfo? {
-        let raw = showKey.rawValue
-        return try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw })).first
+        try showRecord(showKey)
             .map {
                 ShowInfo(
                     key: showKey, title: $0.title, author: $0.author, artworkURL: $0.artworkURL, summary: $0.summary,
@@ -135,7 +132,7 @@ extension Library {
     public func addSharedEpisode(id: String, title: String, duration: TimeInterval?, audioURL: URL) throws -> EpisodeKey
     {
         let showRaw = ShowKey.shared.rawValue
-        if try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == showRaw })).isEmpty {
+        if try showRecord(.shared) == nil {
             modelContext.insert(ShowRecord(key: showRaw, title: Self.sharedShowTitle))
         }
         let key = EpisodeKey(show: .shared, guid: "shared-\(id)", audioURL: audioURL)
@@ -174,25 +171,17 @@ extension Library {
 
     /// Remembers where an unfollowed show's feed came from, so Subscribe works later.
     public func setFeedURL(_ url: URL, for showKey: ShowKey) throws {
-        let raw = showKey.rawValue
-        try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw })).first?.feedURL =
-            url
+        try showRecord(showKey)?.feedURL = url
         try modelContext.save()
     }
 
     public func cachedFeedURL(of showKey: ShowKey) throws -> URL? {
-        let raw = showKey.rawValue
-        return try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw })).first?
-            .feedURL
+        try showRecord(showKey)?.feedURL
     }
 
     /// Points the Shared with Casterr show at its art. Called on each pickup, since the file's path can change.
     public func setSharedShowArtwork(_ url: URL) throws {
-        let raw = ShowKey.shared.rawValue
-        guard
-            let show = try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw }))
-                .first,
-            show.artworkURL != url
+        guard let show = try showRecord(.shared), show.artworkURL != url
         else { return }
         show.artworkURL = url
         try modelContext.save()
@@ -209,15 +198,6 @@ extension Library {
 
     public func episode(_ key: EpisodeKey) throws -> EpisodeInfo? {
         try episodeRecord(key).map(info)
-    }
-
-    /// Deletes all feed data. User data is untouched and re-attaches on the next fetch.
-    /// Keeps the built-in Shared with Casterr show: its episodes can't be fetched again.
-    public func wipeFeedCache() throws {
-        let shared = ShowKey.shared.rawValue
-        try modelContext.delete(model: EpisodeRecord.self, where: #Predicate { $0.showKey != shared })
-        try modelContext.delete(model: ShowRecord.self, where: #Predicate { $0.key != shared })
-        try modelContext.save()
     }
 
     private func info(_ record: EpisodeRecord) -> EpisodeInfo {

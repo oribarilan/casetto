@@ -12,14 +12,7 @@ public struct SharedStore: Sendable {
 
     /// `Application Support/Shared`, excluded from iCloud backup like downloads.
     public static func standard() throws -> SharedStore {
-        var folder = try FileManager.default.url(
-            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
-        ).appending(path: "Shared", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try folder.setResourceValues(values)
-        return SharedStore(folder: folder)
+        SharedStore(folder: try FileManager.default.supportFolderWithoutBackup(named: "Shared"))
     }
 
     /// The address for a new shared file. Keeps the extension, which `AVPlayer` uses to detect the type.

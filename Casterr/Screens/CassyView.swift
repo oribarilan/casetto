@@ -1,6 +1,15 @@
 import CasterrCore
 import SwiftUI
 
+// Here, not in Theme.swift, because the share extension draws Cassy too.
+extension Color {
+    /// Cassy's sticker colors, the same in light and dark mode. Her outline and ink are `onTangerine`.
+    static let cassyCream = Color(red: 1, green: 0.957, blue: 0.925)
+    static let cassyOrange = Color(red: 1, green: 0.353, blue: 0.122)
+    /// Dark brown for text and symbols on tangerine: white on tangerine is only 3:1, too faint to read.
+    static let onTangerine = Color(red: 0.227, green: 0.078, blue: 0.02)
+}
+
 /// Cassy, the cassette mascot. Her reels are her eyes. Drawn as a sticker: cream body,
 /// dark outline, hard orange shadow. Geometry is in a 124 by 96 box, as in the design mockups.
 struct CassyView: View {
@@ -88,14 +97,11 @@ private struct CassyDrawing {
         return sin((p - from) / (to - from) * .pi)
     }
 
-    static let cream = Color(red: 1, green: 0.957, blue: 0.925)
-    static let ink = Color(red: 0.227, green: 0.078, blue: 0.02)
-    static let orange = Color(red: 1, green: 0.353, blue: 0.122)
     static let star = Color(red: 1, green: 0.784, blue: 0.227)
 
     private func line(_ path: Path, _ width: CGFloat, in context: inout GraphicsContext, opacity: Double = 1) {
         context.stroke(
-            path, with: .color(Self.ink.opacity(opacity)),
+            path, with: .color(.onTangerine.opacity(opacity)),
             style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
     }
 
@@ -151,10 +157,11 @@ private struct CassyDrawing {
 
     private func drawBody(in context: inout GraphicsContext) {
         context.fill(
-            Path(roundedRect: CGRect(x: 13, y: 19, width: 104, height: 66), cornerRadius: 16), with: .color(Self.orange)
+            Path(roundedRect: CGRect(x: 13, y: 19, width: 104, height: 66), cornerRadius: 16),
+            with: .color(.cassyOrange)
         )
         let body = Path(roundedRect: CGRect(x: 8, y: 14, width: 104, height: 66), cornerRadius: 16)
-        context.fill(body, with: .color(Self.cream))
+        context.fill(body, with: .color(.cassyCream))
         line(body, 4, in: &context)
         line(Path(roundedRect: CGRect(x: 19, y: 23, width: 82, height: 36), cornerRadius: 9), 3, in: &context)
         line(
@@ -168,7 +175,7 @@ private struct CassyDrawing {
 
     private func eyeSocket(_ cx: CGFloat, in context: inout GraphicsContext) {
         let socket = Path(ellipseIn: CGRect(x: cx - 11, y: 31, width: 22, height: 22))
-        context.fill(socket, with: .color(Self.cream))
+        context.fill(socket, with: .color(.cassyCream))
         line(socket, 3, in: &context)
     }
 
@@ -182,7 +189,8 @@ private struct CassyDrawing {
         eyeSocket(cx, in: &eye)
         let hx = cx + look.x
         let hy = 42 + look.y
-        eye.fill(Path(ellipseIn: CGRect(x: hx - 4.2, y: hy - 4.2, width: 8.4, height: 8.4)), with: .color(Self.ink))
+        eye.fill(
+            Path(ellipseIn: CGRect(x: hx - 4.2, y: hy - 4.2, width: 8.4, height: 8.4)), with: .color(.onTangerine))
         let spokes = Path { p in
             for k in 0..<4 {
                 let a = angle + Double(k) * .pi / 2
@@ -203,7 +211,9 @@ private struct CassyDrawing {
         eyeSocket(cx, in: &eye)
         let px = cx + look.x
         let py = 42.5 + look.y
-        eye.fill(Path(ellipseIn: CGRect(x: px - 6.2, y: py - 6.2, width: 12.4, height: 12.4)), with: .color(Self.ink))
+        eye.fill(
+            Path(ellipseIn: CGRect(x: px - 6.2, y: py - 6.2, width: 12.4, height: 12.4)),
+            with: .color(.onTangerine))
         eye.fill(Path(ellipseIn: CGRect(x: px + 0.2, y: py - 4.5, width: 4, height: 4)), with: .color(.white))
     }
 
@@ -245,7 +255,9 @@ private struct CassyDrawing {
         case .hum:
             line(quad([(33, 46, 42, 36, 51, 46), (69, 46, 78, 36, 87, 46)]), 3.2, in: &context)
             line(smile, 3, in: &context)
-            for (offset, symbol, color) in [(0.0, "music.note", Self.ink), (0.45, "music.note.list", Self.orange)] {
+            for (offset, symbol, color) in [
+                (0.0, "music.note", Color.onTangerine), (0.45, "music.note.list", Color.cassyOrange),
+            ] {
                 let q = p - offset
                 guard q > 0 else { continue }
                 var note = context
@@ -261,7 +273,8 @@ private struct CassyDrawing {
             let ry = 2.6 + 4.6 * open
             let rx = 3.5 + 1.5 * open
             context.fill(
-                Path(ellipseIn: CGRect(x: 60 - rx, y: 67 - ry, width: rx * 2, height: ry * 2)), with: .color(Self.ink))
+                Path(ellipseIn: CGRect(x: 60 - rx, y: 67 - ry, width: rx * 2, height: ry * 2)),
+                with: .color(.onTangerine))
         case .peek:
             let x = -3 * bump(p, 0, 0.5) + 3 * bump(p, 0.5, 1)
             eye(42, look: CGPoint(x: x, y: -1), in: &context)
@@ -291,15 +304,16 @@ private struct CassyDrawing {
             reel(78, angle: angle, in: &context)
             var mouth = quad([(48, 62, 60, 74, 72, 62)])
             mouth.closeSubpath()
-            context.fill(mouth, with: .color(Self.ink))
+            context.fill(mouth, with: .color(.onTangerine))
         case .dozing:
             line(quad([(33, 43, 42, 49, 51, 43), (69, 43, 78, 49, 87, 43)]), 3.2, in: &context)
-            context.fill(Path(ellipseIn: CGRect(x: 56.5, y: 64.4, width: 7, height: 5.2)), with: .color(Self.ink))
+            context.fill(
+                Path(ellipseIn: CGRect(x: 56.5, y: 64.4, width: 7, height: 5.2)), with: .color(.onTangerine))
         case .cheer:
             line(quad([(33, 46, 42, 36, 51, 46), (69, 46, 78, 36, 87, 46)]), 3.2, in: &context)
             var mouth = quad([(48, 62, 60, 74, 72, 62)])
             mouth.closeSubpath()
-            context.fill(mouth, with: .color(Self.ink))
+            context.fill(mouth, with: .color(.onTangerine))
         case .dizzy:
             let angle = time * 2 * .pi / 1.8
             spiral(42, angle: angle, in: &context)
@@ -340,7 +354,8 @@ private struct CassyDrawing {
                 var z = context
                 z.opacity = still ? 0.8 : opacity
                 z.draw(
-                    Text("z").font(.system(size: size, weight: .heavy, design: .rounded)).foregroundStyle(Self.ink),
+                    Text("z").font(.system(size: size, weight: .heavy, design: .rounded)).foregroundStyle(
+                        Color.onTangerine),
                     at: CGPoint(x: x + 8 * phase, y: y + 4 - 18 * phase))
             }
         case .cheer:
@@ -352,7 +367,7 @@ private struct CassyDrawing {
                         p.move(to: CGPoint(x: x0, y: y0))
                         p.addLine(to: CGPoint(x: x1, y: y1))
                     }
-                }, with: .color(Self.orange), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                }, with: .color(.cassyOrange), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
         case .dizzy:
             let bob = still ? 0 : -2 * sin(time * 2 * .pi / 1.6)
             for (x, y, s) in [(18.0, 8.0, 6.0), (104, 4, 5), (60, -1, 4)] {

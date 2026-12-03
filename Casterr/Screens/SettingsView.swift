@@ -109,8 +109,7 @@ struct SettingsView: View {
                             })
                     ) {
                         ForEach(Array(stride(from: 1.0, through: 2.0, by: 0.1)), id: \.self) { value in
-                            Text("\(value, format: .number.precision(.fractionLength(1)))×").tag(
-                                (value * 10).rounded() / 10)
+                            Text(PlaybackSpeed(value).title).tag((value * 10).rounded() / 10)
                         }
                     }
                     .listRowBackground(rowBackground(.playback))

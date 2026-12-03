@@ -1,7 +1,6 @@
 import XCTest
 
 final class NowPlayingTests: UITestCase {
-    /// Capture: bookmark while playing, add a note from the toast, find it, and export it.
     /// The AirPlay button sits across from Share, with the same size.
     @MainActor
     func testAirPlay() throws {
@@ -32,6 +31,7 @@ final class NowPlayingTests: UITestCase {
         snapshot("30 AirPlay Button")
     }
 
+    /// Capture: bookmark while playing, add a note from the toast, find it, and export it.
     @MainActor
     func testCapture() throws {
         continueAfterFailure = false
@@ -125,23 +125,7 @@ final class NowPlayingTests: UITestCase {
     /// ATP embeds chapters in its MP3s: the pill appears, the list shows time left, and a chapter jumps.
     @MainActor
     func testChapters() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-hasSeenTip.inboxCardSwipe", "YES", "-hasSeenOnboarding", "YES"]
-        app.launch()
-
-        app.tabBars.buttons["Shows"].tap()
-        subscribe(to: "https://atp.fm/rss")
-        let show = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Accidental Tech Podcast'")).firstMatch
-        XCTAssertTrue(show.waitForExistence(timeout: 30))
-        show.tap()
-        let episode = app.buttons.matching(identifier: "episode").firstMatch
-        XCTAssertTrue(episode.waitForExistence(timeout: 10))
-        episode.playFromRow()
-        let miniPlayer = app.buttons["miniPlayer"]
-        XCTAssertTrue(miniPlayer.waitForExistence(timeout: 15))
-        miniPlayer.tap()
-
+        try openATPNowPlaying()
         let pill = app.buttons["chapterPill"]
         XCTAssertTrue(pill.waitForExistence(timeout: 30), "no chapter pill")
         XCTAssertTrue(pill.label.hasPrefix("Chapter 1 of "), pill.label)
@@ -165,14 +149,13 @@ final class NowPlayingTests: UITestCase {
             .completed,
             "elapsed is \(elapsed.label), chapter starts at \(start)")
         XCTAssertTrue(pill.label.hasPrefix("Chapter 3 of "), pill.label)
-        sleep(3)
         snapshot("19 Chapter Pill After Jump")
         pill.tap()
         XCTAssertTrue(
             app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'min left'")).firstMatch.waitForExistence(
                 timeout: 5))
         snapshot("20 Chapters After Jump")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        closeSheet()
 
         // The sleep timer can stop at the end of this chapter.
         let timer = app.buttons["Sleep timer"]

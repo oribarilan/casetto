@@ -90,16 +90,6 @@ final class AVPlayerEngine: AudioEngine {
     func setVoiceBoost(_ isOn: Bool) {
         voiceBoost = isOn
         tap?.setVoiceBoost(isOn)
-        guard isOn else { return }
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(3))
-            guard let self, let tap = self.tap else { return }
-            if tap.canBoost {
-                self.log.debug("Voice boost compression \(tap.compressionAmount) dB")
-            } else {
-                self.log.debug("Voice boost can't use this audio format; it plays unboosted")
-            }
-        }
     }
 
     private func attachTap(to item: AVPlayerItem) {

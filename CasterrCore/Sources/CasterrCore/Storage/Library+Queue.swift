@@ -99,7 +99,6 @@ extension Library {
         try modelContext.save()
     }
 
-    /// Play-next episodes go after Now Playing and after earlier play-next episodes.
     /// Right after Now Playing, the first episode this device has, and after earlier Play next episodes.
     func playNextIndex(in queued: [EpisodeState]) throws -> Int {
         let known = try knownEpisodeKeys(among: queued.map(\.episodeKey))

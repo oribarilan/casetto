@@ -31,6 +31,13 @@ struct RefreshSummaryTests {
 }
 
 struct ArtworkTintTests {
+    /// WCAG contrast ratio of white text on the color.
+    private func contrastWithWhite(_ c: ArtworkTint.RGB) -> Double {
+        func linear(_ v: Double) -> Double { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        let luminance = 0.2126 * linear(c.red) + 0.7152 * linear(c.green) + 0.0722 * linear(c.blue)
+        return 1.05 / (luminance + 0.05)
+    }
+
     private func solid(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGImage {
         let context = CGContext(
             data: nil, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 32,
@@ -43,7 +50,7 @@ struct ArtworkTintTests {
     @Test(arguments: [(0.2, 0.8, 0.3), (0.5, 0.5, 0.5), (0.97, 0.97, 0.95), (1.0, 0.85, 0.1)])
     func tintKeepsWhiteTextReadable(r: Double, g: Double, b: Double) {
         let tint = ArtworkTint.color(of: solid(r, g, b))
-        #expect(ArtworkTint.contrastWithWhite(tint) >= 4.5)
+        #expect(contrastWithWhite(tint) >= 4.5)
     }
 
     @Test func greenArtGivesADarkGreen() {

@@ -13,8 +13,6 @@ public actor Library: ModelActor {
         self.clock = clock
     }
 
-    func now() -> Date { clock() }
-
     init(modelContainer: ModelContainer) {
         self.modelContainer = modelContainer
         modelExecutor = LibraryExecutor(container: modelContainer)
@@ -110,6 +108,11 @@ public actor Library: ModelActor {
         for (index, state) in states.enumerated() where state.queuePosition != index + 1 {
             state.queuePosition = index + 1
         }
+    }
+
+    func showRecord(_ showKey: ShowKey) throws -> ShowRecord? {
+        let raw = showKey.rawValue
+        return try modelContext.fetch(FetchDescriptor<ShowRecord>(predicate: #Predicate { $0.key == raw })).first
     }
 
     func episodeRecord(_ key: EpisodeKey) throws -> EpisodeRecord? {
