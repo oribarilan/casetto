@@ -562,6 +562,23 @@ struct LoadPausedTests {
         #expect(h.engine.seekedTo == nil)
         #expect(try await h.library.firstPlayedAt(of: key) != nil)
     }
+
+    @Test func switchingAwayNearTheEndMarksItPlayed() async throws {
+        let h = try await Harness()
+        try await h.player.play(h.episodes[0].key)
+        h.engine.onTime?(2970, 3000)
+        try await h.player.play(h.episodes[1].key)
+        #expect(try await h.library.place(of: h.episodes[0].key) == .archive(.played))
+        #expect(try await h.library.queue() == [h.episodes[1].key])
+    }
+
+    @Test func switchingAwayEarlierKeepsItQueued() async throws {
+        let h = try await Harness()
+        try await h.player.play(h.episodes[0].key)
+        h.engine.onTime?(2880, 3000)
+        try await h.player.play(h.episodes[1].key)
+        #expect(try await h.library.queue() == [h.episodes[1].key, h.episodes[0].key])
+    }
 }
 
 /// How loud it is right now, for the mini player's pause meter.

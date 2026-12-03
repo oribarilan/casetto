@@ -28,7 +28,6 @@ private struct CassyToast: View {
             } label: {
                 HStack(spacing: 10) {
                     CassyView(job: message.job, size: 44)
-                        .accessibilityHidden(true)
                     Text(message.text)
                         .font(.subheadline.weight(.semibold))
                         .multilineTextAlignment(.leading)

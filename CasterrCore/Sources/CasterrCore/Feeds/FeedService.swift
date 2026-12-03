@@ -5,8 +5,10 @@ public enum SubscribeError: Error, Equatable {
     case invalidURL
     /// The URL doesn't return a parsable feed with audio episodes.
     case notAPodcast
-    /// A network or server error.
+    /// The server answered with an error status.
     case unreachable
+    /// The request failed before any server answered, for example with no connection.
+    case offline
 }
 
 public enum SubscribeOutcome: Equatable, Sendable {
@@ -48,7 +50,7 @@ public struct FeedService: Sendable {
 
         let feed = try await fetchAndParse(url)
         try await library.saveFeed(feed, for: key)
-        try await library.addSubscription(key, feedURL: url)
+        guard try await library.addSubscription(key, feedURL: url) else { return .alreadySubscribed(key) }
         if level != .inbox { try await library.setLevel(key, to: level) }
         try await library.triage(key)
         return .subscribed(key)
@@ -87,7 +89,10 @@ public struct FeedService: Sendable {
     public func importOPML(_ data: Data) async throws -> OPMLImportReport {
         let opml = try OPMLParser.parse(data)
         var report = OPMLImportReport()
-        report.failures = opml.invalidEntries.map { .init(title: $0.title, url: nil, reason: Self.describe($0.reason)) }
+        report.failures = opml.invalidEntries.map { entry in
+            let address: String? = if case .invalidURL(let address) = entry.reason { address } else { nil }
+            return .init(title: entry.title, url: address, reason: Self.describe(entry.reason))
+        }
 
         let results = await forEach(opml.feeds) { feed -> (OPMLFeed, Result<SubscribeOutcome, any Error>) in
             do {
@@ -154,6 +159,8 @@ public struct FeedService: Sendable {
         let data: Data
         do {
             data = try await fetcher.fetch(url)
+        } catch FeedFetchError.network {
+            throw SubscribeError.offline
         } catch {
             throw SubscribeError.unreachable
         }
@@ -190,7 +197,7 @@ public struct FeedService: Sendable {
         switch error {
         case SubscribeError.invalidURL: BugReport.FeedErrorKind.invalidURL.rawValue
         case SubscribeError.notAPodcast: BugReport.FeedErrorKind.notAPodcast.rawValue
-        case SubscribeError.unreachable: BugReport.FeedErrorKind.unreachable.rawValue
+        case SubscribeError.unreachable, SubscribeError.offline: BugReport.FeedErrorKind.unreachable.rawValue
         default: error.localizedDescription
         }
     }

@@ -34,17 +34,20 @@ final class SharedInbox {
         guard !items.isEmpty else { return }
         await drawCassyArt(store)
         for (folder, note) in items {
+            let finished: Bool
             switch note.kind {
-            case .file: await importFile(note, from: folder, into: store)
-            case .link: await queue(note)
+            case .file: finished = await importFile(note, from: folder, into: store)
+            case .link: finished = await queue(note)
             }
-            drop.remove(folder)
+            // An unfinished item keeps its folder for the next pickup.
+            if finished { drop.remove(folder) }
         }
         try? await model.library.setSharedShowArtwork(store.cassyArt)
     }
 
-    private func importFile(_ note: SharedNote, from folder: URL, into store: SharedStore) async {
-        guard let name = note.fileName else { return }
+    /// Returns whether the item is finished. A file always is, even when it couldn't be added.
+    private func importFile(_ note: SharedNote, from folder: URL, into store: SharedStore) async -> Bool {
+        guard let name = note.fileName else { return true }
         let source = folder.appending(path: name)
         let id = UUID().uuidString
         let address = SharedStore.audioURL(id: id, fileExtension: source.pathExtension)
@@ -52,25 +55,39 @@ final class SharedInbox {
             try store.save(source, as: address)
         } catch {
             Self.log.error("Couldn't keep the shared file: \(error.localizedDescription)")
-            return
+            return true
         }
         let duration = (try? await AVURLAsset(url: store.file(for: address) ?? source).load(.duration).seconds)
             .flatMap { $0.isFinite ? $0 : nil }
         let library = model.library
-        await model.change([.feeds, .episodes]) {
+        let message = await model.change([.feeds, .episodes]) {
             try await library.addSharedEpisode(id: id, title: note.title, duration: duration, audioURL: address)
         }
+        if let message {
+            Self.log.error("Couldn't add the shared file: \(message)")
+            store.delete(address)
+        }
+        return true
     }
 
-    private func queue(_ note: SharedNote) async {
-        guard let episode = note.episode else { return }
+    /// Returns whether the link is finished. It isn't when its feed couldn't be reached, so it's tried again
+    /// at the next pickup. A link whose episode isn't in its feed, or that failed in any other way, is.
+    private func queue(_ note: SharedNote) async -> Bool {
+        guard let episode = note.episode else { return true }
         let feeds = model.feeds
+        var offline = false
         let message = await model.change([.feeds, .episodes]) {
-            if try await feeds.playNext(episode) == nil {
-                Self.log.error("The shared episode \(episode.title) isn't in its feed")
+            do {
+                if try await feeds.playNext(episode) == nil {
+                    Self.log.error("The shared episode \(episode.title) isn't in its feed")
+                }
+            } catch SubscribeError.offline {
+                offline = true
+                throw SubscribeError.offline
             }
         }
         if let message { Self.log.error("Couldn't queue the shared episode: \(message)") }
+        return !offline
     }
 
     /// The Shared with Casterr show's art: Cassy on tangerine, drawn once.

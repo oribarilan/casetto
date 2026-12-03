@@ -41,10 +41,12 @@ extension Library {
 
     /// Its Inbox episodes move to the archive. Queued episodes of the show stay in the Queue, unless `removingQueued`:
     /// then they move to the archive too, apart from `playing`, which keeps its place.
+    /// The show's record keeps the feed address, so its page can still offer Follow.
     public func removeSubscription(
         _ showKey: ShowKey, removingQueued: Bool = false, keeping playing: EpisodeKey? = nil
     ) throws {
         guard let record = try subscription(showKey) else { return }
+        if let feedURL = record.feedURL { try showRecord(showKey)?.feedURL = feedURL }
         modelContext.delete(record)
         let places: [Place] = removingQueued ? [.inbox, .queue] : [.inbox]
         for place in places {

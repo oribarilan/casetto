@@ -35,8 +35,8 @@ struct InboxView: View {
                     row(
                         episode,
                         card: CardSwipe(
-                            queue: { swipeCard(episode, queue: true) },
-                            remove: { swipeCard(episode, queue: false) },
+                            queue: { swipe(episode, queue: true) },
+                            remove: { swipe(episode, queue: false) },
                             more: shown.count > 1)
                     )
                     .listRowBackground(Color.clear)
@@ -53,19 +53,13 @@ struct InboxView: View {
                         row(episode)
                             .swipeActions(edge: .leading) {
                                 Button("Add to Queue", systemImage: "text.badge.plus") {
-                                    Task {
-                                        await model.change(.episodes) {
-                                            try await model.library.addToQueue(episode.key)
-                                        }
-                                    }
+                                    swipe(episode, queue: true)
                                 }
                                 .tint(.accentColor)
                             }
                             .swipeActions(edge: .trailing) {
                                 Button("Remove", systemImage: "minus.circle", role: .destructive) {
-                                    Task {
-                                        await model.change(.episodes) { try await model.library.dismiss(episode.key) }
-                                    }
+                                    swipe(episode, queue: false)
                                 }
                             }
                     }
@@ -136,8 +130,9 @@ struct InboxView: View {
         .cassyTipTarget("inboxRow.\(episode.key.rawValue)")
     }
 
-    /// The card has flown off: the next episode takes it at once, and its row leaves the list.
-    private func swipeCard(_ episode: EpisodeInfo, queue: Bool) {
+    /// The card has flown off or a row was swiped: the episode leaves at once, before its save lands, and the next
+    /// episode takes the card.
+    private func swipe(_ episode: EpisodeInfo, queue: Bool) {
         // Changed from a task, as on the show page: a change made in the gesture inserts the new card without its animation.
         Task {
             withAnimation(reduceMotion ? nil : .snappy) {
@@ -166,8 +161,9 @@ struct InboxView: View {
         let keys = (try? await model.library.inbox()) ?? []
         items = await model.episodes(keys)
         swiped.formIntersection(keys)
-        moves = await model.moves(of: keys)
-        progress = await model.progress(of: keys)
+        let snapshots = (try? await model.library.snapshots(of: keys)) ?? [:]
+        moves = snapshots.compactMapValues(\.move)
+        progress = snapshots.compactMapValues { $0.progress > 0 ? $0.progress : nil }
         starredShows = Set(((try? await model.library.subscriptions()) ?? []).filter(\.starred).map(\.showKey))
         art = (try? await model.library.showArt()) ?? [:]
         expiry = (try? await model.library.globalExpiry()) ?? .standard
@@ -196,7 +192,6 @@ private struct RuleCardRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             CassyView(job: .idle, size: 44)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     question.font(.subheadline.weight(.heavy))
@@ -211,7 +206,7 @@ private struct RuleCardRow: View {
                     Menu {
                         if card.kind == .ignored {
                             Button("Unfollow", systemImage: "minus.circle", role: .destructive) {
-                                act { try await model.feeds.unsubscribe(card.show) }
+                                act(touching: .following) { try await model.feeds.unsubscribe(card.show) }
                             }
                         }
                         Button("Never ask about this show", systemImage: "hand.raised") {
@@ -263,8 +258,8 @@ private struct RuleCardRow: View {
         try await model.library.hideRuleCard(card, forever: false)
     }
 
-    private func act(_ work: @escaping () async throws -> Void) {
-        // A card sets the show's level, hides the card, or unfollows, which removes its Inbox episodes.
-        Task { await model.change([.follows, .episodes], work) }
+    /// A card sets the show's level or hides the card. Unfollow touches `.following`.
+    private func act(touching areas: DataArea = [.follows, .episodes], _ work: @escaping () async throws -> Void) {
+        Task { await model.change(areas, work) }
     }
 }

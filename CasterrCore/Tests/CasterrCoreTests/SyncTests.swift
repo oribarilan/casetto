@@ -63,6 +63,29 @@ struct SyncMergeTests {
         #expect(try await b.globalSpeed() == PlaybackSpeed(1.5))
     }
 
+    @Test func writesAfterADuplicateArrivesLandOnTheKeptRow() async throws {
+        let (a, b) = try twoDevices()
+        await a.useClock(at(60))
+        await b.useClock(at(120))
+        try await a.addSubscription(show, feedURL: URL(string: show.rawValue)!)
+        try await a.addToQueue(key(1))
+        try await a.setGlobalSpeed(PlaybackSpeed(1.5))
+        // Device b followed the show earlier, moved the episode later, and has default settings.
+        await b.useClock(at(0))
+        try await b.insertSubscriptionForTesting(show)
+        await b.useClock(at(120))
+        try await b.insertStateForTesting(key(1), place: .queue, queuePosition: 1)
+        try await b.insertDefaultSettingsForTesting()
+
+        #expect(try await a.globalSpeed() == PlaybackSpeed(1.5))
+        try await a.setLevel(show, to: .autoQueue)
+        try await a.setProgress(key(1), to: 90)
+        try await a.mergeDuplicates()
+        #expect(try await a.subscriptions().map(\.level) == [.autoQueue])
+        #expect(try await a.progress(of: key(1)) == 90)
+        #expect(try await a.globalSpeed() == PlaybackSpeed(1.5))
+    }
+
     @Test func queueRenumbersWithTiesGoingToTheLaterMove() async throws {
         let (a, b) = try twoDevices()
         await a.useClock(at(0))

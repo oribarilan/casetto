@@ -10,7 +10,6 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(spacing: 8) {
                     CassyView(job: .idle, size: 150)
-                        .accessibilityHidden(true)
                         .padding(.top, 40)
                     Text("Hi, I'm Cassy!")
                         .font(.largeTitle.weight(.black))

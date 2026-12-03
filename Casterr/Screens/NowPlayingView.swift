@@ -3,10 +3,11 @@ import SwiftUI
 
 struct NowPlayingView: View {
     @Environment(Player.self) private var player
+    @Environment(\.displayScale) private var scale
     /// Closes Now Playing and opens the show page.
     let openShow: (ShowKey) -> Void
     @State private var controlSheet: ControlSheetKind?
-    @State private var tint = Color(white: 0.18)
+    @State private var tint = NowPlayingView.plainTint
     /// The show's art, for the background tint and the share sheet's preview.
     @State private var showArt: UIImage?
     @State private var clipRequest: ClipRequest?
@@ -134,15 +135,24 @@ struct NowPlayingView: View {
         }
     }
 
-    /// The background comes from the artwork's average color, darkened for white text.
+    private static let plainTint = Color(white: 0.18)
+
+    /// The background comes from the artwork's average color, darkened for white text. A new show starts plain,
+    /// so the last show's art and color don't stay.
     private func loadTint() async {
-        guard let url = player.show?.artworkURL,
-            let (data, _) = try? await URLSession.shared.data(from: url),
-            let art = UIImage(data: data), let image = art.cgImage
+        showArt = nil
+        tint = Self.plainTint
+        // The size of the art on screen, so it comes from memory.
+        guard let url = player.show?.artworkURL, let art = await ArtCache.image(for: url, pixels: 280 * scale),
+            let rgb = await Self.averageColor(of: art), !Task.isCancelled
         else { return }
         showArt = art
-        let rgb = ArtworkTint.color(of: image)
         withAnimation { tint = Color(red: rgb.red, green: rgb.green, blue: rgb.blue) }
+    }
+
+    /// Off the main actor: averaging the art's pixels takes a moment.
+    private nonisolated static func averageColor(of art: UIImage) async -> ArtworkTint.RGB? {
+        art.cgImage.map { ArtworkTint.color(of: $0) }
     }
 
     private var scrubber: some View {

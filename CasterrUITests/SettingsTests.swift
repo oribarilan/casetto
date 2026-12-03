@@ -26,6 +26,13 @@ final class SettingsTests: UITestCase {
         for _ in 0..<5 where shown() == before { _ = size.waitForNonExistence(timeout: 1) }
         XCTAssertNotEqual(shown(), before)
         snapshot("28 Clear Cache")
+
+        // The iCloud Sync row says On or Off, and the simulator may have no iCloud account.
+        let sync = app.descendants(matching: .any)["syncStatus"]
+        for _ in 0..<3 where !sync.exists { app.swipeUp() }
+        XCTAssertTrue(sync.waitForExistence(timeout: 5), "no iCloud Sync row")
+        XCTAssertTrue(
+            ["On", "Off"].contains { sync.label.contains($0) || (sync.value as? String) == $0 }, sync.debugDescription)
     }
 
     /// A tap on Queue opens the Queue, Shows keeps its page, and a second tap on the open tab goes back to its main page.

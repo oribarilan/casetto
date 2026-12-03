@@ -149,7 +149,9 @@ extension Library {
     /// even when Apple's feed address differs from the one they follow.
     public func episodeKey(withGUID guid: String) throws -> EpisodeKey? {
         let suffix = "|guid:\(guid.trimmingCharacters(in: .whitespacesAndNewlines))"
-        return try modelContext.fetch(FetchDescriptor<EpisodeRecord>()).first { $0.key.hasSuffix(suffix) }
+        var descriptor = FetchDescriptor<EpisodeRecord>(predicate: #Predicate { $0.key.contains(suffix) })
+        descriptor.propertiesToFetch = [\.key]
+        return try modelContext.fetch(descriptor).first { $0.key.hasSuffix(suffix) }
             .map { EpisodeKey(rawValue: $0.key) }
     }
 

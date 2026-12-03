@@ -171,3 +171,11 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 - [x] (2026-12-03) Bookmark a Hebrew episode (for example וויקלי סינק): no note and no chevron.
 - [x] (2026-12-03) The chevron shows and hides the transcript under the note, in light and dark mode, and VoiceOver reads it as Show transcript or Hide transcript.
 - [x] (2026-12-03) Export the episode: each bookmark is a heading with its time and note, and the transcript is under it.
+
+## Launch fixes
+
+- [ ] Run a build from Xcode on the iPhone, follow a show, and open the [CloudKit console](https://icloud.developer.apple.com/dashboard): the `iCloud.sh.oribi.Casterr` container's Development private database has a subscription record. Then choose Deploy Schema Changes and deploy to Production. App Store and TestFlight builds can't save to iCloud until this is done.
+- [ ] On two iPhones signed in to the same iCloud account, install a TestFlight build. Follow a show and queue an episode on one, then open Casterr on the other: the show and the episode are there.
+- [ ] Quit Casterr. Online, share an Apple Podcasts episode link to Casterr: the card says "Up next in your Queue". Turn on flight mode and open Casterr: nothing is queued yet. Turn flight mode off, go to the Home Screen and open Casterr again: the episode plays next.
+- [ ] Open Casterr's Settings: the iCloud Sync row reads On. In the iOS Settings app, tap your name, then iCloud, and turn Casterr off. Back in Casterr's Settings, the row reads Off, and a show you follow now doesn't appear on your other iPhone. Turn Casterr back on: the row reads On.
+- [ ] Play a followed show's episode, then turn on flight mode, quit Casterr and open it again: the lock screen shows the show's art.

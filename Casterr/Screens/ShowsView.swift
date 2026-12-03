@@ -133,7 +133,7 @@ struct ShowsView: View {
         withAnimation(.snappy) { shows.removeAll { $0.key == show.key } }
         Task {
             await model.change(.following) {
-                try await model.unfollow(show.key, feedURL: show.feedURL, removingQueued: removingQueued)
+                try await model.unfollow(show.key, removingQueued: removingQueued)
             }
         }
     }
@@ -330,7 +330,7 @@ private struct AddFeedView: View {
                 switch error as? SubscribeError {
                 case .invalidURL: "That isn't a web address."
                 case .notAPodcast: "That address isn't a podcast feed."
-                case .unreachable: "Couldn't reach that feed. Check the address and your connection."
+                case .unreachable, .offline: "Couldn't reach that feed. Check the address and your connection."
                 case nil: error.localizedDescription
                 }
         }

@@ -7,6 +7,7 @@ struct ShowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var scale
     let showKey: ShowKey
     /// For a show opened from Find Shows: where to fetch its feed when the device doesn't have it.
     var feedURL: URL?
@@ -26,8 +27,6 @@ struct ShowView: View {
     @State private var followSpins = 0
     @State private var starSpins = 0
     @State private var showingPlayed = false
-    /// Where an unfollowed show's feed came from, for Follow.
-    @State private var cachedFeedURL: URL?
     /// The newest save, which runs after the ones before it, and how many are still running.
     /// A tap is never dropped: each waits its turn, and the buttons show the latest choice until the last one lands.
     @State private var lastSave: Task<Void, Never>?
@@ -116,7 +115,7 @@ struct ShowView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let show, !isShared, let feedURL = subscription?.feedURL ?? cachedFeedURL {
+            if let show, !isShared, let feedURL = subscription?.feedURL ?? show.feedURL ?? feedURL {
                 ArtShareLink(share: ShareText.show(show, feedURL: feedURL), art: showArt) {
                     Label("Share Show", systemImage: "square.and.arrow.up")
                 }
@@ -136,7 +135,7 @@ struct ShowView: View {
 
     /// Follow or Following, and a round Star, as in Find Shows. The star is a favorite, separate from the level.
     @ViewBuilder private var followButtons: some View {
-        if !isShared, let url = subscription?.feedURL ?? cachedFeedURL ?? feedURL {
+        if !isShared, let url = subscription?.feedURL ?? show?.feedURL ?? feedURL {
             HStack(spacing: 10) {
                 ShowPageButton(
                     title: following ? "Following" : "Follow", symbol: following ? "checkmark" : "plus",
@@ -224,11 +223,10 @@ struct ShowView: View {
         }
     }
 
-    /// Unfollows but keeps the feed address, so the page can offer Follow again.
+    /// Unfollows. The library keeps the feed address, so the page can offer Follow again.
     private func unfollow(removingQueued: Bool) {
-        guard let url = subscription?.feedURL else { return }
         act(follow: false, star: false, touching: .following) {
-            try await model.unfollow(showKey, feedURL: url, removingQueued: removingQueued)
+            try await model.unfollow(showKey, removingQueued: removingQueued)
         }
     }
 
@@ -243,10 +241,8 @@ struct ShowView: View {
     private func loadFollow() async {
         let library = model.library
         let loadedSubscription = try? await library.subscriptions().first { $0.showKey == showKey }
-        let loadedFeedURL = try? await library.cachedFeedURL(of: showKey)
         let loadedExpiry = (try? await library.globalExpiry()) ?? .standard
         subscription = loadedSubscription
-        cachedFeedURL = loadedFeedURL
         globalExpiry = loadedExpiry
     }
 
@@ -271,8 +267,9 @@ struct ShowView: View {
         queueTop = loadedQueueTop
 
         // The share preview's art can come later: nothing on the page moves for it.
-        if showArt == nil, let url = show?.artworkURL, let (data, _) = try? await URLSession.shared.data(from: url) {
-            showArt = UIImage(data: data)
+        // The header's size, which is usually in memory already.
+        if showArt == nil, let url = show?.artworkURL {
+            showArt = await ArtCache.image(for: url, pixels: 120 * scale)
         }
     }
 
@@ -517,7 +514,7 @@ struct ShowView: View {
     @ViewBuilder private var failingFeed: some View {
         if show?.lastRefreshError != nil {
             HStack(spacing: 12) {
-                CassyView(job: .error, size: 54).accessibilityHidden(true)
+                CassyView(job: .error, size: 54)
                 Text(refreshStatus)
             }
         }

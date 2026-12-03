@@ -170,6 +170,8 @@ struct SettingsView: View {
                     )
                 }
 
+                SyncStatusSection()
+
                 Section {
                     Button {
                         model.whatsNew = AppModel.changelog.releases
@@ -194,7 +196,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             // Reloads every time it shows, unlike other screens: the cache size changes without a counter, and it's cheap.
-            .task(id: model.revision([.settings, .episodes])) { await load() }
+            .task(id: model.revision([.settings, .episodes, .downloads])) { await load() }
             .task {
                 // Opened from a link: scroll to its section and highlight it for a moment.
                 guard let focus else { return }

@@ -83,7 +83,11 @@ public enum FeedParser {
         )
     }
 
+    /// Only http and https addresses.
     private static func url(_ string: String?) -> URL? {
-        string.flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        guard let string, let url = URL(string: string.trimmingCharacters(in: .whitespacesAndNewlines)),
+            ["http", "https"].contains(url.scheme?.lowercased())
+        else { return nil }
+        return url
     }
 }

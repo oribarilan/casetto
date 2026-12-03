@@ -75,23 +75,3 @@ public enum ShowNotesChapters {
         return Chapter(start: TimeInterval(hours * 3600 + minutes * 60 + seconds), title: title)
     }
 }
-
-enum HTMLText {
-    /// The text of an HTML description on one line, or nil when nothing is left.
-    static func plain(_ html: String?) -> String? {
-        guard let html else { return nil }
-        let text = decodingEntities(html.replacing(/<[^>]+>/, with: " "))
-            .replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespaces)
-        return text.isEmpty ? nil : text
-    }
-
-    static func decodingEntities(_ text: String) -> String {
-        var text = text
-        for (entity, character) in [
-            "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&apos;": "'", "&nbsp;": " ",
-        ] {
-            text = text.replacing(entity, with: character)
-        }
-        return text
-    }
-}

@@ -57,8 +57,8 @@ struct CassyView: View {
             }
             await playIdleLoops()
         }
-        .accessibilityElement()
-        .accessibilityLabel("Cassy, \(job.rawValue)")
+        // Decoration: the text beside her says what she means.
+        .accessibilityHidden(true)
     }
 }
 

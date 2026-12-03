@@ -58,9 +58,13 @@ public actor Library: ModelActor {
 
     // MARK: Shared helpers
 
+    /// The oldest row, the one `mergeDuplicates` keeps.
     func subscription(_ showKey: ShowKey) throws -> Subscription? {
         let key = showKey.rawValue
-        return try modelContext.fetch(FetchDescriptor<Subscription>(predicate: #Predicate { $0.showKey == key })).first
+        var descriptor = FetchDescriptor<Subscription>(
+            predicate: #Predicate { $0.showKey == key }, sortBy: [SortDescriptor(\.subscribedAt)])
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first
     }
 
     /// Changes the episode's place, records the move, and keeps the Queue numbered 1 to N.
@@ -91,11 +95,13 @@ public actor Library: ModelActor {
             ))
     }
 
+    /// The row with the latest move, the one `mergeDuplicates` keeps.
     func state(_ key: EpisodeKey, creating: Bool = false) throws -> EpisodeState? {
         let raw = key.rawValue
-        if let existing = try modelContext.fetch(
-            FetchDescriptor<EpisodeState>(predicate: #Predicate { $0.episodeKey == raw })
-        ).first {
+        var descriptor = FetchDescriptor<EpisodeState>(
+            predicate: #Predicate { $0.episodeKey == raw }, sortBy: [SortDescriptor(\.movedAt, order: .reverse)])
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
             return existing
         }
         guard creating else { return nil }

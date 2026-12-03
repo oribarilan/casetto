@@ -64,6 +64,14 @@ final class AppModel {
     private(set) var upNext: UpNext?
     @ObservationIgnored private var nowPlaying: MediaSession<NowPlayingBridge>?
     @ObservationIgnored private var syncTask: Task<Void, Never>?
+    /// The running refresh, which later callers wait for.
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Syncs downloads and keeps show art after the last refresh.
+    @ObservationIgnored private var afterRefreshTask: Task<Void, Never>?
+    /// The app is opening for the first time or coming back from the background, so becoming active refreshes.
+    @ObservationIgnored private var refreshOnActive = true
+    /// Numbers each `loadUpNext` call, so only the newest one writes.
+    @ObservationIgnored private var upNextCall = 0
     /// The one model for the phone and the car screen. UI tests launch with an empty in-memory library.
     static let shared = try! AppModel(inMemory: ProcessInfo.processInfo.arguments.contains("-uiTesting"))
     static let refreshTaskID = "casterr.refresh"
@@ -80,7 +88,9 @@ final class AppModel {
             localFile: { key, audioURL in
                 shared?.file(for: audioURL) ?? store.localFile(for: key, audioURL: audioURL)
             })
-        downloader = Downloader(store: store)
+        // `self` doesn't exist yet, so the downloader's progress reaches the main actor through a stream.
+        let (progressUpdates, progressSink) = AsyncStream<DownloadProgress>.makeStream()
+        downloader = Downloader(store: store) { progressSink.yield($0) }
         if ProcessInfo.processInfo.arguments.contains("-fastClock") {
             // UI tests: one second passes as one day, so Inbox expiry can be tested.
             let start = Date.now
@@ -92,17 +102,35 @@ final class AppModel {
         }
         startNowPlaying()
         observeAudioSession()
-        observeDownloadProgress()
+        observeDownloadProgress(progressUpdates)
         observeDownloadsAndPlayer()
     }
 
+    /// Picks up shared items every time, but refreshes only at first launch or after the background.
     func appBecameActive() async {
+        let refreshes = refreshOnActive
+        refreshOnActive = false
         await sharedInbox.pickUp()
-        await refresh()
+        if refreshes { await refresh() }
     }
 
-    /// Refreshes, then, when `announce` is on and something moved, Cassy sums it up. Tapping her opens the Inbox.
+    /// Refreshes the feeds, then, when `announce` is on and something moved, Cassy sums it up. Tapping her opens
+    /// the Inbox. A call during a refresh waits for that one. Downloads sync and show art follow in their own task.
     func refresh(announce: Bool = true) async {
+        if let refreshTask { return await refreshTask.value }
+        let task = Task {
+            await refreshFeeds(announce: announce)
+            refreshTask = nil
+            afterRefreshTask = Task {
+                await syncDownloads()
+                await keepShowArt()
+            }
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    private func refreshFeeds(announce: Bool) async {
         refreshProgress = 0
         defer { refreshProgress = nil }
         let summary = try? await feeds.refreshAll { [weak self] done, total in
@@ -120,8 +148,6 @@ final class AppModel {
                 self?.queuePath = [.inbox]
             }
         }
-        await syncDownloads()
-        await keepShowArt()
     }
 
     /// Keeps the followed shows' art on the device, so it shows offline, and deletes the art of the rest.
@@ -136,6 +162,8 @@ final class AppModel {
         Self.log.info("Background refresh started")
         await scheduleBackgroundRefresh()
         await refresh(announce: false)
+        // iOS may suspend the app when this returns, so the downloads must start first.
+        await afterRefreshTask?.value
     }
 
     /// Asks iOS for a background refresh in an hour or later. iOS decides when.
@@ -215,18 +243,23 @@ final class AppModel {
     }
 
     /// Reads the first Queue episode and how far into it the listener is.
+    /// Calls can overlap, so only the newest one writes `upNext` and loads the player.
     func loadUpNext() async {
+        upNextCall += 1
+        let call = upNextCall
         guard let key = try? await library.playableQueue().first, let episode = try? await library.episode(key) else {
-            upNext = nil
+            if call == upNextCall { upNext = nil }
             return
         }
         // A started episode is loaded, paused where the listener left it, so the bar is the mini player.
         if ((try? await library.progress(of: key)) ?? 0) > 0 {
+            guard call == upNextCall else { return }
             upNext = nil
             if player.episode == nil { try? await player.load(key) }
             return
         }
         let show = try? await library.show(episode.showKey)
+        guard call == upNextCall else { return }
         upNext = UpNext(episode: episode, showTitle: show?.title ?? "", artworkURL: show?.artworkURL)
     }
 
@@ -271,14 +304,14 @@ final class AppModel {
 
     /// Follows running downloads in whole percents, so rows redraw at most about a hundred times per download,
     /// and the network, the way the download session judges it.
-    private func observeDownloadProgress() {
-        downloader.onProgress = { [weak self] key, share, size in
-            Task { @MainActor in
+    private func observeDownloadProgress(_ updates: AsyncStream<DownloadProgress>) {
+        Task { [weak self] in
+            for await (key, share, size) in updates {
                 guard let self else { return }
                 guard let share else {
                     self.downloadProgress[key] = nil
                     if self.cellularToastPending == key { self.cellularToastPending = nil }
-                    return
+                    continue
                 }
                 if self.cellularToastPending == key {
                     self.cellularToastPending = nil
@@ -361,24 +394,8 @@ final class AppModel {
         return episodes
     }
 
-    func moves(of keys: [EpisodeKey]) async -> [EpisodeKey: LastMove] {
-        var moves: [EpisodeKey: LastMove] = [:]
-        for key in keys {
-            moves[key] = try? await library.lastMove(of: key)
-        }
-        return moves
-    }
-
-    /// Seconds heard of each started episode.
-    func progress(of keys: [EpisodeKey]) async -> [EpisodeKey: TimeInterval] {
-        var progress: [EpisodeKey: TimeInterval] = [:]
-        for key in keys {
-            if let seconds = try? await library.progress(of: key), seconds > 0 { progress[key] = seconds }
-        }
-        return progress
-    }
-
     func appWentToBackground() async {
+        refreshOnActive = true
         await scheduleBackgroundRefresh()
         try? await player.saveProgress()
     }

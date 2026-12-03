@@ -70,8 +70,11 @@ extension Library {
         try modelContext.save()
     }
 
+    /// The newest row, the one `mergeDuplicates` keeps.
     func settings() throws -> UserSettings {
-        if let existing = try modelContext.fetch(FetchDescriptor<UserSettings>()).first {
+        var descriptor = FetchDescriptor<UserSettings>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
             return existing
         }
         let settings = UserSettings()

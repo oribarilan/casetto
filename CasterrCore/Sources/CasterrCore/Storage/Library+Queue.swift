@@ -7,9 +7,12 @@ extension Library {
     /// Each episode's place, latest move, and progress, read in one fetch, for long lists like a show page.
     /// Episodes the listener never touched are left out.
     public func snapshots(of keys: [EpisodeKey]) throws -> [EpisodeKey: EpisodeSnapshot] {
-        let wanted = Set(keys.map(\.rawValue))
+        let wanted = keys.map(\.rawValue)
+        // Oldest move first, so a duplicate row gives way to the one the merge keeps.
+        let descriptor = FetchDescriptor<EpisodeState>(
+            predicate: #Predicate { wanted.contains($0.episodeKey) }, sortBy: [SortDescriptor(\.movedAt)])
         var snapshots: [EpisodeKey: EpisodeSnapshot] = [:]
-        for state in try modelContext.fetch(FetchDescriptor<EpisodeState>()) where wanted.contains(state.episodeKey) {
+        for state in try modelContext.fetch(descriptor) {
             snapshots[EpisodeKey(rawValue: state.episodeKey)] = EpisodeSnapshot(
                 place: try? Place(storedPlace: state.place, archiveReason: state.archiveReason),
                 move: state.moveReason.flatMap(MoveReason.init(stored:)).map(LastMove.init(reason:)),

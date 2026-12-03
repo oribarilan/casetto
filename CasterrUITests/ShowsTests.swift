@@ -185,6 +185,10 @@ final class ShowsTests: UITestCase {
             app.buttons.matching(identifier: "episode").firstMatch.waitForExistence(timeout: 30),
             "no episodes on a Find Shows page")
         XCTAssertEqual(app.buttons["followShow"].label, "Follow")
+        // The feed address comes from the show's preview, so a show you don't follow can be shared too.
+        XCTAssertTrue(
+            app.navigationBars.buttons["Share Show"].waitForExistence(timeout: 5), "no Share Show on an unfollowed show"
+        )
         snapshot("25b Show From Find Shows")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 

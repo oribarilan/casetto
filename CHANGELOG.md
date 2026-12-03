@@ -2,6 +2,11 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 0.14
+
+- The shows you follow, your Queue and your bookmarks now sync across your iPhones through iCloud.
+- Fixed a few bugs: a link you share while offline no longer gets lost, and show art appears on the lock screen offline.
+
 ## 0.13
 
 - When you bookmark, Casterr now writes a note about what was said, right on your iPhone.

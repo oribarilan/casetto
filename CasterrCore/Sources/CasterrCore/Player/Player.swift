@@ -90,8 +90,12 @@ public final class Player {
     // MARK: Commands
 
     /// Moves the episode to the top of the Queue and plays it from its saved position.
+    /// Leaving another episode with less than a minute to go marks that one played.
     public func play(_ key: EpisodeKey) async throws {
         try await saveProgress()
+        if let left = episode, left.key != key, PlayedRule.isPlayed(position: position, duration: duration) {
+            try await library.markPlayed(left.key)
+        }
         try await library.moveToTop(key)
         try await start(key)
     }

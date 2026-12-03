@@ -40,17 +40,24 @@ extension Library {
     /// Cards for Inbox-level shows whose card isn't hidden, in subscription order.
     public func ruleCards() throws -> [RuleCard] {
         let now = clock()
+        let inbox = TriageLevel.inbox.rawValue
+        let subscriptions = try modelContext.fetch(
+            FetchDescriptor<Subscription>(
+                predicate: #Predicate { $0.level == inbox }, sortBy: [SortDescriptor(\.subscribedAt)]))
+        let records = try subscriptions.map { try episodeRecords(of: ShowKey(rawValue: $0.showKey)) }
+        let keys = records.flatMap { $0.map(\.key) }
+        // Latest move first, so a duplicate row gives way to the one the merge keeps.
+        let stateDescriptor = FetchDescriptor<EpisodeState>(
+            predicate: #Predicate { keys.contains($0.episodeKey) }, sortBy: [SortDescriptor(\.movedAt, order: .reverse)]
+        )
         let states = Dictionary(
-            try modelContext.fetch(FetchDescriptor<EpisodeState>()).map { ($0.episodeKey, $0) },
-            uniquingKeysWith: { first, _ in first }
+            try modelContext.fetch(stateDescriptor).map { ($0.episodeKey, $0) }, uniquingKeysWith: { first, _ in first }
         )
         var cards: [RuleCard] = []
-        for subscription in try modelContext.fetch(
-            FetchDescriptor<Subscription>(sortBy: [SortDescriptor(\.subscribedAt)]))
-        where subscription.level == TriageLevel.inbox.rawValue {
+        for (subscription, records) in zip(subscriptions, records) {
             let show = ShowKey(rawValue: subscription.showKey)
             var episodes: [RuleCard.Episode] = []
-            for record in try episodeRecords(of: show) {
+            for record in records {
                 guard let published = record.publishDate else { continue }
                 let state = states[record.key]
                 episodes.append(

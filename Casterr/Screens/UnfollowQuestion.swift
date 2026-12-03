@@ -29,9 +29,9 @@ extension AppModel {
         return queued.filter { $0 != player.episode?.key }.count
     }
 
-    /// Unfollows, keeping the feed address so the show's page can follow it again. The playing episode stays queued.
-    func unfollow(_ show: ShowKey, feedURL: URL?, removingQueued: Bool) async throws {
+    /// Unfollows. The library keeps the feed address, so the show's page can follow it again. The playing episode
+    /// stays queued.
+    func unfollow(_ show: ShowKey, removingQueued: Bool) async throws {
         try await feeds.unsubscribe(show, removingQueued: removingQueued, keeping: player.episode?.key)
-        if let feedURL { try await library.setFeedURL(feedURL, for: show) }
     }
 }

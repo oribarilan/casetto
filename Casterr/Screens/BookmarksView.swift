@@ -28,7 +28,7 @@ private struct BookmarkToast: View {
                     open(bookmark, editNote: false)
                 } label: {
                     HStack {
-                        CassyView(job: .success, size: 36).accessibilityHidden(true)
+                        CassyView(job: .success, size: 36)
                         Text("Bookmarked at \(bookmark.position.clock)")
                         Spacer()
                     }

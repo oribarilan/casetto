@@ -68,10 +68,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         queue.updateSections([CPListSection(items: items)])
     }
 
+    /// Small, as the rows show it: at most `CPListItem.maximumImageSize` at 3x.
     private func loadArtwork(_ url: URL, into item: CPListItem) async {
-        guard let (data, _) = try? await URLSession.shared.data(from: url),
-            let image = UIImage(data: data)
-        else { return }
+        let side = max(CPListItem.maximumImageSize.width, CPListItem.maximumImageSize.height)
+        guard let image = await ArtCache.image(for: url, pixels: side * 3) else { return }
         artwork[url] = image
         item.setImage(image)
     }

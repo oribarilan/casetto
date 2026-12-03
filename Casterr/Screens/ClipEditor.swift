@@ -203,10 +203,9 @@ struct ClipEditor: View {
     /// The chapter's picture, else the show's art. Nil draws Cassy on tangerine.
     private func loadArt() async -> UIImage? {
         if let data = request.chapterArt, let image = UIImage(data: data) { return image }
-        guard let url = request.show?.artworkURL, let (data, _) = try? await URLSession.shared.data(from: url) else {
-            return nil
-        }
-        return UIImage(data: data)
+        guard let url = request.show?.artworkURL else { return nil }
+        // Full size for the clip video.
+        return await ArtCache.image(for: url, pixels: CGFloat(ClipVideo.side))
     }
 
     /// Moves an edge toward the finger, in 0.1 s steps, snapping to a gap within half a second.

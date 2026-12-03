@@ -26,8 +26,6 @@ open Casterr.xcodeproj
 
 The simulator needs no setup. To run on your own iPhone, change the bundle IDs and the App Group from `sh.oribi` to your own. They're in `project.yml` and the `.entitlements` files, and also in two places in the code: the `appGroup` constant in `CasterrCore/Sources/CasterrCore/SharedDrop.swift`, and the share extension ID in `Casterr/Screens/ClipEditor.swift`. Then pick your team in Xcode's Signing settings.
 
-Sync needs your own iCloud container. Create one in your Apple Developer account and put its name in the `.entitlements` files.
-
 Run the core tests (feeds, storage, triage) on your Mac:
 
 ```sh
@@ -62,13 +60,11 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 ### iCloud sync
 
-Sync is built but off until you give it your own iCloud container, which needs a paid Apple Developer account:
+Sync uses the iCloud container `iCloud.sh.oribi.Casterr`. A fork needs its own, which needs a paid Apple Developer account:
 
-1. In `Casterr/Casterr.entitlements`, replace `iCloud.REPLACE-WITH-YOUR-CONTAINER` with your container, for example `iCloud.com.yourname.Casterr`. Container IDs can't be deleted once created.
-2. Copy the App Group from `Casterr/Casterr-Device.entitlements` into `Casterr/Casterr.entitlements`.
-3. In `project.yml`, point the `iphoneos` `CODE_SIGN_ENTITLEMENTS` line at `Casterr/Casterr.entitlements`.
-4. Run `xcodegen generate` and build to a phone signed in to iCloud. Xcode creates the container on the first signed build.
-5. Check the records in the [CloudKit dashboard](https://icloud.developer.apple.com/dashboard). Before a TestFlight build, deploy the schema from Development to Production there.
+1. In `Casterr/Casterr-Device.entitlements` and `Casterr/CarPlay-Simulator.entitlements`, replace `iCloud.sh.oribi.Casterr` with your container. Name it `iCloud.` plus your bundle ID, for example `iCloud.com.yourname.Casterr`, because the iCloud Sync row in Settings reads that default container. Container IDs can't be deleted once created.
+2. Run `xcodegen generate` and build to a phone signed in to iCloud, with automatic signing. Xcode creates the container on the first signed build.
+3. Check the records in the [CloudKit dashboard](https://icloud.developer.apple.com/dashboard). Before a TestFlight build, deploy the schema from Development to Production there.
 
 ## How the project is laid out
 

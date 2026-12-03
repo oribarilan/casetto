@@ -71,6 +71,23 @@ struct FeedParserTests {
         #expect(show.episodes.map(\.webPage) == [nil, nil])
     }
 
+    @Test func keepsOnlyWebAddresses() throws {
+        let show = try FeedParser.parse(
+            Data(
+                """
+                <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+                <title>Odd</title><link>javascript:alert(1)</link><itunes:image href="file:///etc/art.jpg"/>
+                <item><title>Web</title><link>ftp://example.com/1</link>
+                <enclosure url="https://example.com/1.mp3" type="audio/mpeg"/></item>
+                <item><title>Local</title><enclosure url="file:///tmp/2.mp3" type="audio/mpeg"/></item>
+                </channel></rss>
+                """.utf8))
+        #expect(show.webPage == nil)
+        #expect(show.artworkURL == nil)
+        #expect(show.episodes.map(\.title) == ["Web"])
+        #expect(show.episodes.map(\.webPage) == [nil])
+    }
+
     @Test func rejectsFeedWithoutAudio() {
         #expect(throws: FeedParseError.notPodcast) { try FeedParser.parse(fixture("not-podcast.xml")) }
     }

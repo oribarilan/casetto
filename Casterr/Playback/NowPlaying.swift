@@ -1,6 +1,7 @@
 import CasterrCore
 import Foundation
 import NowPlaying
+import UIKit
 
 /// Feeds the lock screen, Control Center and headphone controls from `Player`.
 @MainActor
@@ -53,10 +54,13 @@ final class NowPlayingBridge: MediaSessionRepresentable {
         ]
     }
 
+    /// Through the art cache, so it shows offline. Full size: the lock screen can show it across the screen.
     private static func artwork(_ url: URL) -> Artwork {
         Artwork(id: url.absoluteString) { _ in
-            let (data, _) = try await URLSession.shared.data(from: url)
-            return try ArtworkRepresentation(data: data)
+            guard let image = await ArtCache.image(for: url, pixels: 1200)?.cgImage else {
+                throw ArtworkRepresentation.ArtworkRepresentationError.noRepresentationAvailable
+            }
+            return try ArtworkRepresentation(cgImage: image)
         }
     }
 }

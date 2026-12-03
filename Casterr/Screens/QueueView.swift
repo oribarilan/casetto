@@ -126,8 +126,9 @@ struct QueueView: View {
         let keys = (try? await model.library.playableQueue()) ?? []
         items = await model.episodes(keys)
         art = (try? await model.library.showArt()) ?? [:]
-        moves = await model.moves(of: keys)
-        progress = await model.progress(of: keys)
+        let snapshots = (try? await model.library.snapshots(of: keys)) ?? [:]
+        moves = snapshots.compactMapValues(\.move)
+        progress = snapshots.compactMapValues { $0.progress > 0 ? $0.progress : nil }
         starredShows = Set(((try? await model.library.subscriptions()) ?? []).filter(\.starred).map(\.showKey))
         inboxEpisodes = (try? await model.library.inboxCount()) ?? 0
         inboxCount = inboxEpisodes + ((try? await model.library.ruleCards().count) ?? 0)

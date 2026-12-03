@@ -2,6 +2,9 @@ import CasterrCore
 import Foundation
 import Synchronization
 
+/// A download's episode, share done, and size in bytes, as `Downloader` reports it.
+typealias DownloadProgress = (key: EpisodeKey, share: Double??, size: Int64?)
+
 /// Downloads episodes in a background session that never uses cellular data, Personal Hotspot,
 /// or Low Data Mode, and, when the listener asks for one episode, in a second session that may use any network.
 /// Each task's description is its episode key, so running downloads come back after a relaunch with no stored state.
@@ -13,15 +16,16 @@ final class Downloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendabl
 
     let store: DownloadStore
     /// Hears each running download's share done (nil when the server sent no size) and its size in bytes,
-    /// and nil-nil when it ends. Called on the session's queue. Set it once, before downloads start.
-    var onProgress: (@Sendable (EpisodeKey, Double??, Int64?) -> Void)?
+    /// and nil-nil when it ends. Called on the session's queue.
+    private let onProgress: @Sendable (DownloadProgress) -> Void
     private var session: URLSession!
     private var cellularSession: URLSession!
     /// Episodes moved to the cellular session, whose cancelled Wi-Fi task must not end their progress.
     private let movedToCellular = Mutex<Set<String>>([])
 
-    init(store: DownloadStore) {
+    init(store: DownloadStore, onProgress: @escaping @Sendable (DownloadProgress) -> Void) {
         self.store = store
+        self.onProgress = onProgress
         super.init()
         session = makeSession(Self.sessionID, anyNetwork: false)
         cellularSession = makeSession(Self.cellularSessionID, anyNetwork: true)
@@ -80,7 +84,7 @@ final class Downloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendabl
         guard let key = downloadTask.taskDescription else { return }
         let size = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : nil
         let share = size.map { Double(totalBytesWritten) / Double($0) }
-        onProgress?(EpisodeKey(rawValue: key), .some(share), size)
+        onProgress((EpisodeKey(rawValue: key), .some(share), size))
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
@@ -90,6 +94,6 @@ final class Downloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendabl
             return moved.contains(key)
         }
         if session === self.session, moved { return }
-        onProgress?(EpisodeKey(rawValue: key), nil, nil)
+        onProgress((EpisodeKey(rawValue: key), nil, nil))
     }
 }

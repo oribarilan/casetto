@@ -55,6 +55,25 @@ struct SubscriptionStoreTests {
         #expect(try await library.subscriptions().isEmpty)
         #expect(try await library.queue() == [episode(1), episode(2)])
     }
+
+    @Test func unfollowingKeepsTheFeedAddress() async throws {
+        let library = try Library.open(inMemory: true)
+        try await library.saveFeed(try FeedParser.parse(fixture("podcast.xml")), for: show)
+        try await library.addSubscription(show, feedURL: feedURL)
+        let moved = URL(string: "https://new-host.com/feed")!
+        try await library.updateFeedURL(show, to: moved)
+        try await library.removeSubscription(show)
+        #expect(try await library.cachedFeedURL(of: show) == moved)
+    }
+
+    @Test func snapshotsHaveOnlyTheAskedEpisodes() async throws {
+        let library = try await queuedLibrary(3)
+        try await library.setProgress(episode(2), to: 90)
+        let snapshots = try await library.snapshots(of: [episode(2), episode(3)])
+        #expect(Set(snapshots.keys) == [episode(2), episode(3)])
+        #expect(snapshots[episode(2)]?.progress == 90)
+        #expect(snapshots[episode(3)]?.place == .queue)
+    }
 }
 
 struct QueueStoreTests {

@@ -129,7 +129,6 @@ struct DiscoverView: View {
     private var cassyCard: some View {
         HStack(spacing: 12) {
             CassyView(job: starred ? .success : .idle, size: 56)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(starred ? "Nice pick!" : "Let's add some shows!")
                     .font(.subheadline.weight(.heavy))

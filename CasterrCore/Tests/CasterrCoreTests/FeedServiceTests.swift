@@ -84,7 +84,7 @@ struct SubscribeTests {
 
     @Test func unreachableFeedDoesNotSubscribe() async throws {
         let (service, library) = try makeService()
-        await #expect(throws: SubscribeError.unreachable) {
+        await #expect(throws: SubscribeError.offline) {
             try await service.subscribe(to: url("https://example.com/offline.xml"))
         }
         await #expect(throws: SubscribeError.unreachable) {
@@ -98,6 +98,17 @@ struct SubscribeTests {
         _ = try await service.subscribe(to: url("https://example.com/show.xml"))
         let again = try await service.subscribe(to: url("http://EXAMPLE.com/show.xml/"))
         #expect(again == .alreadySubscribed(ShowKey(feedURL: url("https://example.com/show.xml"))!))
+        #expect(try await library.subscriptions().count == 1)
+    }
+
+    @Test func subscribingTwiceAtOnceSubscribesOnce() async throws {
+        let (service, library) = try makeService()
+        async let first = service.subscribe(to: url("https://example.com/show.xml"))
+        async let second = service.subscribe(to: url("https://example.com/show.xml"))
+        let key = ShowKey(feedURL: url("https://example.com/show.xml"))!
+        let outcomes = try await [first, second]
+        #expect(outcomes.filter { $0 == .subscribed(key) }.count == 1)
+        #expect(outcomes.filter { $0 == .alreadySubscribed(key) }.count == 1)
         #expect(try await library.subscriptions().count == 1)
     }
 
@@ -132,7 +143,7 @@ struct OPMLImportTests {
         let (service, _) = try makeService()
         let report = try await service.importOPML(try fixture("bad-entries.opml"))
         #expect(report.subscribed.count == 1)
-        #expect(!report.failures.isEmpty)
+        #expect(report.failures.map(\.url) == [nil, "ftp://example.com/bad.xml"])
     }
 
     @Test func alreadyFollowedShowsAreSkipped() async throws {
