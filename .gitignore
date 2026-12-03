@@ -43,3 +43,6 @@ DerivedData/
 .claude/settings.local.json
 .claude/scheduled_tasks.*
 .claude/worktrees/
+
+# Python bytecode
+__pycache__/
