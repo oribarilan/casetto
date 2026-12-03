@@ -138,11 +138,11 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 ## Inbox card
 
-- With three or more episodes in the Inbox, drag the card sideways: it follows the finger and tilts, and Queue or Remove fades in. Let go halfway: it springs back. Drag past a third of the width: a light tap of feedback, then let go and it flies off, the next episode takes the card, and the rows slide up without a stutter.
-- Start a drag up or down on the card: the Inbox scrolls, and the card doesn't move.
-- With Reduce Motion on, the card doesn't tilt and fades out when it acts.
-- With VoiceOver on, the card reads like a row and its actions include Add to Queue and Remove.
-- The card looks right in light and dark mode.
+- [x] (2026-12-02) With three or more episodes in the Inbox, drag the card sideways: it follows the finger and tilts, and Queue or Remove fades in. Let go halfway: it springs back. Drag past a third of the width: a light tap of feedback, then let go and it flies off, the next episode takes the card, and the rows slide up without a stutter.
+- [x] (2026-12-02) Start a drag up or down on the card: the Inbox scrolls, and the card doesn't move.
+- [x] (2026-12-02) With Reduce Motion on, the card doesn't tilt and fades out when it acts.
+- [x] (2026-12-02) With VoiceOver on, the card reads like a row and its actions include Add to Queue and Remove.
+- [x] (2026-12-02) The card looks right in light and dark mode.
 
 ## Tab taps
 
@@ -155,7 +155,7 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 
 ## Report a Bug
 
-- Run Casterr from Xcode on the iPhone and choose Debug > Simulate MetricKit Payloads. Open Settings > Report a Bug > See and Share Report: the report lists a freeze or crash with versions, a duration or exception type, and code addresses, and nothing with your region, show names or addresses. The model line says your iPhone (for example iPhone18,1).
+- [x] (2026-12-02) Run Casterr from Xcode on the iPhone and choose Debug > Simulate MetricKit Payloads. Open Settings > Report a Bug > See and Share Report: the report lists a freeze or crash with versions, a duration or exception type, and code addresses, and nothing with your region, show names or addresses. The model line says your iPhone (for example iPhone18,1).
 - Share the report to Files, then tap Open a Bug on GitHub: Safari opens the bug form with the versions filled in, and the file drags into "Report from Casterr".
 
 ## AirPlay
@@ -166,3 +166,12 @@ Checks that need a real iPhone. They came from changes that are otherwise done a
 ## Kept show art
 
 - [x] (2026-12-02) Open the app online and let the refresh finish. Open Settings and tap Clear Cache, then turn on flight mode, quit Casterr and open it again: every followed show's art shows in the Shows grid, in Queue and Inbox rows, and in Now Playing.
+
+## Smart bookmarks
+
+- [x] (2026-12-03) Bookmark a downloaded English episode from Now Playing and leave the note empty: within a few seconds Bookmarks shows a one-sentence note that matches what was said. Do the same on a streamed English episode that isn't downloaded.
+- [x] (2026-12-03) With the phone locked and on battery, bookmark with an AirPods double press: the bookmark has a note when you open Bookmarks. Then bookmark 5 times in a row, a minute apart, while locked: each gets a note, or note which keep only a transcript.
+- [x] (2026-12-03) Tap Add Note on the toast and start typing before the note arrives: your text stays when you tap Done. Tap into a written note and tap Done without typing: the note stays.
+- [x] (2026-12-03) Bookmark a Hebrew episode (for example וויקלי סינק): no note and no chevron.
+- [x] (2026-12-03) The chevron shows and hides the transcript under the note, in light and dark mode, and VoiceOver reads it as Show transcript or Hide transcript.
+- [x] (2026-12-03) Export the episode: each bookmark is a heading with its time and note, and the transcript is under it.

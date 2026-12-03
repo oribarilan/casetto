@@ -86,7 +86,7 @@ One word per idea, in everything people read in the app:
 
 ## Capture
 
-One tap in Now Playing bookmarks the current episode and timestamp without pausing. A toast confirms it and offers Add Note. Notes are optional and editable later, in place in the Bookmarks tab. The Bookmarks tab searches notes, episode titles, and show titles. Each episode's bookmarks share as one Markdown file through the share sheet, ready for Obsidian, Notes, or any notes app. Export All shares every listed bookmark as one file. A bookmark keeps the show title, episode title, and audio URL, so it survives the episode disappearing from the feed.
+One tap in Now Playing bookmarks the current episode and timestamp without pausing. A toast confirms it and offers Add Note. A few seconds later Casterr writes the note itself when the listener hasn't: it transcribes from 45 seconds before to 15 seconds after the bookmark on the device, and Apple's on-device model sums it up in one sentence. English only for now. A chevron on the bookmark shows the transcript, and the export includes it. Notes are optional and editable later, in place in the Bookmarks tab. The Bookmarks tab searches notes, episode titles, and show titles. Each episode's bookmarks share as one Markdown file through the share sheet, ready for Obsidian, Notes, or any notes app. Export All shares every listed bookmark as one file. A bookmark keeps the show title, episode title, and audio URL, so it survives the episode disappearing from the feed.
 
 ## Sharing to Casterr
 
@@ -120,7 +120,7 @@ Data splits into what comes **from the feed**, a cache that can be wiped and re-
 | Subscription | You following a Show: level (including Play next), expiry override, speed override, and the show's recent outcomes for learning | Yes |
 | Episode state | Exactly one place (Inbox, Queue, Archive with a reason, or none), its Queue position when queued, listening progress, and its latest move (reason and time) for explanations | Yes |
 | Proposal | A pending rule card, computed from outcomes. Only your dismissals are stored. | Dismissals |
-| Bookmark | Episode, timestamp, optional note, plus a snapshot of titles and audio URL | Yes |
+| Bookmark | Episode, timestamp, optional note (typed or written by Casterr), transcript of the minute around it, plus a snapshot of titles and audio URL | Yes |
 | Shared with Casterr | The built-in show of files shared to Casterr, and the files themselves | No |
 | Settings | Global defaults: expiry, speed, how many Queue episodes to keep downloaded | Yes |
 | Download | The audio file on this device | No |

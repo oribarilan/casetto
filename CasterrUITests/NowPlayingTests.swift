@@ -77,6 +77,20 @@ final class NowPlayingTests: UITestCase {
         XCTAssertTrue(app.buttons["Export All"].exists)
         snapshot("16 Bookmarks")
 
+        // The transcript arrives in the background; the chevron shows and hides it, and the typed note stays.
+        let chevron = app.buttons["bookmarkTranscriptToggle"]
+        XCTAssertTrue(chevron.waitForExistence(timeout: 30), "no transcript chevron")
+        XCTAssertEqual(chevron.label, "Show transcript")
+        let transcript = app.staticTexts["bookmarkTranscript"]
+        XCTAssertFalse(transcript.exists, "the transcript started open")
+        chevron.tap()
+        XCTAssertTrue(transcript.waitForExistence(timeout: 5), "the chevron didn't show the transcript")
+        XCTAssertEqual(chevron.label, "Hide transcript")
+        XCTAssertEqual(noteField.value as? String, "great point")
+        snapshot("17 Bookmark Transcript")
+        chevron.tap()
+        XCTAssertTrue(transcript.waitForNonExistence(timeout: 5), "the chevron didn't hide the transcript")
+
         // Edit the note in place.
         noteField.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         noteField.typeText(" again")

@@ -109,6 +109,8 @@ import SwiftData
     var position: Double = 0
     /// Empty means no note.
     var note: String = ""
+    /// What was said from 45 s before to 15 s after the bookmark, transcribed on the device. Empty means none.
+    var transcript: String = ""
     var createdAt: Date = Date.distantPast
     var showTitle: String = ""
     var episodeTitle: String = ""

@@ -2,6 +2,11 @@
 
 What's new in each version of Casterr, newest first. The app shows these lines in What's New. AGENTS.md says how to add a version.
 
+## 0.13
+
+- When you bookmark, Casterr now writes a note about what was said, right on your iPhone.
+- Tap the arrow on a bookmark to read what was said around it, and exported bookmarks include it too.
+
 ## 0.12.1
 
 - Your shows' art now shows offline, even after your iPhone frees up space.

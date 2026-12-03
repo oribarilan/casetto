@@ -18,6 +18,7 @@ final class AppModel {
     @ObservationIgnored private(set) lazy var sharedInbox = SharedInbox(model: self, store: sharedStore)
     let directory = AppleDirectory()
     let savedCharts = SavedCharts()
+    let bookmarkNotes = BookmarkNotes()
     var tab: AppTab = .queue
     /// Each tab's navigation lives here, so it survives the tab content being rebuilt
     /// (iOS rebuilds it when the bottom bar appears) and a toast can open the Inbox.
@@ -192,7 +193,24 @@ final class AppModel {
         else { return false }
         lastBookmark = RecentBookmark(id: id, position: player.position)
         bump(.bookmarks)
+        writeNote(for: id, episode: episode)
         return true
+    }
+
+    /// Starts writing the bookmark's note in the background; it shows in Bookmarks when it's ready.
+    private func writeNote(for id: UUID, episode: EpisodeInfo) {
+        guard let audioURL = player.loadedURL, let duration = player.duration, duration > 0 else { return }
+        let job = BookmarkNotes.Job(
+            bookmark: id, episode: episode, audioURL: audioURL, position: player.position, duration: duration)
+        let notes = bookmarkNotes
+        Task {
+            // The model lives as long as the app.
+            await notes.write(job) { transcript, note in
+                await self.change(.bookmarks) {
+                    try await self.library.setWritten(transcript: transcript, note: note, for: id)
+                }
+            }
+        }
     }
 
     /// Runs the action chosen in Settings for a headphone or car button. A bookmark chimes, since the screen may be off.

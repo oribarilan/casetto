@@ -58,6 +58,8 @@ public struct BookmarkInfo: Equatable, Sendable {
     public var showTitle: String
     public var episodeTitle: String
     public var audioURL: URL?
+    /// What was said around the bookmark. Empty means none.
+    public var transcript: String = ""
 }
 
 public struct EpisodeInfo: Equatable, Sendable {

@@ -2,15 +2,15 @@ import Foundation
 
 /// Bookmarks as a Markdown file, for Obsidian, Notes, or any notes app.
 public enum BookmarkMarkdown {
-    /// `bookmarks` are one episode's; they're listed in position order.
+    /// `bookmarks` are one episode's; they're listed in position order, each as a heading with its transcript under it.
     public static func render(_ bookmarks: [BookmarkInfo]) -> String {
         guard let first = bookmarks.first else { return "" }
         var lines = ["# \(first.episodeTitle)", "", first.showTitle]
         if let audio = first.audioURL { lines.append("<\(audio.absoluteString)>") }
-        lines.append("")
         for bookmark in bookmarks.sorted(by: { $0.position < $1.position }) {
             let time = timestamp(bookmark.position)
-            lines.append(bookmark.note.isEmpty ? "- \(time)" : "- \(time) \(bookmark.note)")
+            lines += ["", bookmark.note.isEmpty ? "## \(time)" : "## \(time) \(bookmark.note)"]
+            if !bookmark.transcript.isEmpty { lines += ["", bookmark.transcript] }
         }
         return lines.joined(separator: "\n") + "\n"
     }

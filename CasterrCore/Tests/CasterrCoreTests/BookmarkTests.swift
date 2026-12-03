@@ -38,6 +38,37 @@ struct BookmarkStoreTests {
         #expect(try await library.bookmarks(matching: "nothing").isEmpty)
     }
 
+    @Test func writtenNoteFillsOnlyAnEmptyNote() async throws {
+        let library = try Library.open(inMemory: true)
+        let empty = try await library.addBookmark(episode(1), showTitle: "Tape Hiss", at: 10)
+        let typed = try await library.addBookmark(episode(2), showTitle: "Tape Hiss", at: 20)
+        try await library.setNote("great point", for: typed)
+        try await library.setWritten(transcript: "So magnets.", note: "Magnets hold tape. ", for: empty)
+        try await library.setWritten(transcript: "Reels spin.", note: "Reels spin fast.", for: typed)
+        let saved = Dictionary(uniqueKeysWithValues: try await library.bookmarks().map { ($0.id, $0) })
+        #expect(saved[empty]?.note == "Magnets hold tape.")
+        #expect(saved[empty]?.transcript == "So magnets.")
+        #expect(saved[typed]?.note == "great point")
+        #expect(saved[typed]?.transcript == "Reels spin.")
+    }
+
+    @Test func transcriptWithoutANoteLeavesTheNoteEmpty() async throws {
+        let library = try Library.open(inMemory: true)
+        let id = try await library.addBookmark(episode(1), showTitle: "Tape Hiss", at: 10)
+        try await library.setWritten(transcript: "So magnets.", note: "", for: id)
+        let saved = try #require(try await library.bookmarks().first)
+        #expect(saved.note.isEmpty)
+        #expect(saved.transcript == "So magnets.")
+    }
+
+    @Test func writtenNoteForADeletedBookmarkIsSkipped() async throws {
+        let library = try Library.open(inMemory: true)
+        let id = try await library.addBookmark(episode(1), showTitle: "Tape Hiss", at: 10)
+        try await library.deleteBookmark(id)
+        try await library.setWritten(transcript: "So magnets.", note: "Magnets.", for: id)
+        #expect(try await library.bookmarks().isEmpty)
+    }
+
     @Test func survivesUnsubscribingAndWipingTheFeedCache() async throws {
         let library = try Library.open(inMemory: true)
         try await library.addSubscription(show, feedURL: URL(string: show.rawValue)!)
@@ -51,11 +82,12 @@ struct BookmarkStoreTests {
 struct BookmarkMarkdownTests {
     private func bookmark(
         _ position: TimeInterval, note: String = "", show: String = "Tape Hiss",
-        episode: String = "Side A"
+        episode: String = "Side A", transcript: String = ""
     ) -> BookmarkInfo {
         BookmarkInfo(
             id: UUID(), episodeKey: EpisodeKey(rawValue: "k"), position: position, note: note, createdAt: .now,
-            showTitle: show, episodeTitle: episode, audioURL: URL(string: "https://cdn.example.com/a.mp3"))
+            showTitle: show, episodeTitle: episode, audioURL: URL(string: "https://cdn.example.com/a.mp3"),
+            transcript: transcript)
     }
 
     @Test func rendersTitlesAndBookmarksInPositionOrder() {
@@ -69,9 +101,31 @@ struct BookmarkMarkdownTests {
                 Tape Hiss
                 <https://cdn.example.com/a.mp3>
 
-                - 0:05
-                - 12:34 great point
-                - 1:02:03 late
+                ## 0:05
+
+                ## 12:34 great point
+
+                ## 1:02:03 late
+
+                """)
+    }
+
+    @Test func rendersTheTranscriptUnderItsBookmark() {
+        let text = BookmarkMarkdown.render([
+            bookmark(754, note: "Needles are less scary now", transcript: "And here's a needle."), bookmark(190),
+        ])
+        #expect(
+            text == """
+                # Side A
+
+                Tape Hiss
+                <https://cdn.example.com/a.mp3>
+
+                ## 3:10
+
+                ## 12:34 Needles are less scary now
+
+                And here's a needle.
 
                 """)
     }

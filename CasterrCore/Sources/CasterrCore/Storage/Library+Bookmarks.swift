@@ -20,6 +20,15 @@ extension Library {
         try modelContext.save()
     }
 
+    /// Saves what Casterr wrote for a bookmark. The note fills only an empty note, so a typed note stays.
+    /// A bookmark deleted in the meantime is skipped.
+    public func setWritten(transcript: String, note: String, for id: UUID) throws {
+        guard let bookmark = try bookmark(id) else { return }
+        bookmark.transcript = transcript
+        if bookmark.note.isEmpty { bookmark.note = note.trimmingCharacters(in: .whitespacesAndNewlines) }
+        try modelContext.save()
+    }
+
     public func deleteBookmark(_ id: UUID) throws {
         guard let bookmark = try bookmark(id) else { return }
         modelContext.delete(bookmark)
@@ -38,7 +47,7 @@ extension Library {
                 BookmarkInfo(
                     id: $0.id, episodeKey: EpisodeKey(rawValue: $0.episodeKey), position: $0.position, note: $0.note,
                     createdAt: $0.createdAt, showTitle: $0.showTitle, episodeTitle: $0.episodeTitle,
-                    audioURL: $0.audioURL
+                    audioURL: $0.audioURL, transcript: $0.transcript
                 )
             }
     }

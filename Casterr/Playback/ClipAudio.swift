@@ -29,28 +29,12 @@ enum ClipProblem: Error {
 /// constant-bitrate MP3 stream with AVPlayer's own User-Agent.
 enum ClipFetcher {
     static let barCount = 120
-    private static let sampleRate = 44_100.0
+    static let sampleRate = 44_100.0
     private static let log = Logger(subsystem: "sh.oribi.Casterr", category: "clips")
 
     static func span(of url: URL, window: ClipWindow) async throws(ClipProblem) -> ClipSpan {
-        guard window.duration > 0 else { throw .needsDownload }
         let started = Date.now
-        let audio: ClipAudio
-        if url.isFileURL {
-            audio = ClipAudio(file: url, start: 0, isTemporary: false)
-        } else {
-            do {
-                audio = try await fetch(url, window: window)
-            } catch let problem as ClipProblem {
-                throw problem
-            } catch let error as URLError {
-                log.error("Clip fetch failed: \(error.localizedDescription, privacy: .public)")
-                throw .offline
-            } catch {
-                log.error("Clip fetch failed: \(error.localizedDescription, privacy: .public)")
-                throw .needsDownload
-            }
-        }
+        let audio = try await audio(of: url, window: window)
         do {
             let span = try await Task.detached { try await decode(audio, window: window) }.value
             log.debug(
@@ -65,6 +49,23 @@ enum ClipFetcher {
     }
 
     // MARK: Fetching
+
+    /// The window's fetch span: the downloaded file itself, or a part of the stream in a temporary file.
+    static func audio(of url: URL, window: ClipWindow) async throws(ClipProblem) -> ClipAudio {
+        guard window.duration > 0 else { throw .needsDownload }
+        if url.isFileURL { return ClipAudio(file: url, start: 0, isTemporary: false) }
+        do {
+            return try await fetch(url, window: window)
+        } catch let problem as ClipProblem {
+            throw problem
+        } catch let error as URLError {
+            log.error("Clip fetch failed: \(error.localizedDescription, privacy: .public)")
+            throw .offline
+        } catch {
+            log.error("Clip fetch failed: \(error.localizedDescription, privacy: .public)")
+            throw .needsDownload
+        }
+    }
 
     /// The fetch span of a constant-bitrate MP3, into a temporary file.
     private static func fetch(_ url: URL, window: ClipWindow) async throws -> ClipAudio {
@@ -166,7 +167,7 @@ enum ClipFetcher {
     }
 
     /// Mono 32-bit float samples at `sampleRate`, from `start` seconds into the file.
-    private static func samples(of file: URL, from start: TimeInterval, length: TimeInterval) async throws -> [Float] {
+    static func samples(of file: URL, from start: TimeInterval, length: TimeInterval) async throws -> [Float] {
         let asset = AVURLAsset(url: file)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else {
             throw ClipProblem.needsDownload

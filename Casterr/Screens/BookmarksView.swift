@@ -182,7 +182,8 @@ struct BookmarksView: View {
     }
 }
 
-/// The time plays the bookmark; the note is a text field that saves when editing ends.
+/// The time plays the bookmark; the note is a text field that saves when editing ends. A bookmark with a transcript
+/// has a chevron that shows it under the note.
 private struct BookmarkRow: View {
     @Environment(AppModel.self) private var model
     @Environment(Player.self) private var player
@@ -190,47 +191,86 @@ private struct BookmarkRow: View {
     let canPlay: Bool
     var editing: FocusState<UUID?>.Binding
     @State private var note = ""
+    /// The note when editing began, so ending an edit without typing doesn't save over a note written meanwhile.
+    @State private var noteBeforeEditing = ""
+    @State private var showsTranscript = false
+    nonisolated private static let timePadding: CGFloat = 6
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Button(action: play) {
-                HStack(spacing: 5) {
-                    if canPlay { Image(systemName: "play.fill").font(.caption2) }
-                    Text(bookmark.position.clock).monospacedDigit().bold()
-                }
-                .padding(.horizontal, 11)
-                .padding(.vertical, 6)
-                .foregroundStyle(canPlay ? Color.tangerineText : .secondary)
-                .background(canPlay ? Color.tangerine.opacity(0.12) : Color(.tertiarySystemFill), in: .capsule)
+        VStack(alignment: .leading, spacing: 8) {
+            // Tops, not baselines: an empty vertical text field reports the wrong baseline for its prompt.
+            HStack(alignment: .top, spacing: 12) {
+                timeButton.alignmentGuide(.top) { $0[.top] + Self.timePadding }
+                noteField
+                if !bookmark.transcript.isEmpty { transcriptButton.alignmentGuide(.top) { $0[.top] + 3 } }
             }
-            .buttonStyle(.borderless)
-            .disabled(!canPlay)
-            .accessibilityLabel("Play from \(bookmark.position.clock)")
-            .accessibilityIdentifier("bookmarkPlay")
-            TextField(
-                "Note", text: $note, prompt: Text("Add a note").foregroundStyle(Color.tangerineText.opacity(0.75)),
-                axis: .vertical
-            )
-            .focused(editing, equals: bookmark.id)
-            .submitLabel(.done)
-            .accessibilityIdentifier("bookmarkNoteField")
-            .onChange(of: note) {
-                // Return ends editing instead of starting a new line.
-                if note.contains("\n") {
-                    note = note.replacingOccurrences(of: "\n", with: "")
-                    editing.wrappedValue = nil
-                }
+            if showsTranscript, !bookmark.transcript.isEmpty {
+                Text(bookmark.transcript)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("bookmarkTranscript")
             }
         }
-        .task(id: bookmark.note) { note = bookmark.note }
+        // A note written while the listener types waits until they finish.
+        .task(id: bookmark.note) { if editing.wrappedValue != bookmark.id { note = bookmark.note } }
         .onChange(of: editing.wrappedValue == bookmark.id) { _, isEditing in
-            if !isEditing { save() }
+            if isEditing { noteBeforeEditing = note } else { save() }
         }
         .swipeActions(edge: .trailing) {
             Button("Delete", systemImage: "trash", role: .destructive) {
                 Task { await model.change(.bookmarks) { try await model.library.deleteBookmark(bookmark.id) } }
             }
         }
+    }
+
+    private var timeButton: some View {
+        Button(action: play) {
+            HStack(spacing: 5) {
+                if canPlay { Image(systemName: "play.fill").font(.caption2) }
+                Text(bookmark.position.clock).monospacedDigit().bold()
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, Self.timePadding)
+            .foregroundStyle(canPlay ? Color.tangerineText : .secondary)
+            .background(canPlay ? Color.tangerine.opacity(0.12) : Color(.tertiarySystemFill), in: .capsule)
+        }
+        .buttonStyle(.borderless)
+        .disabled(!canPlay)
+        .accessibilityLabel("Play from \(bookmark.position.clock)")
+        .accessibilityIdentifier("bookmarkPlay")
+    }
+
+    private var noteField: some View {
+        TextField(
+            "Note", text: $note, prompt: Text("Add a note").foregroundStyle(Color.tangerineText.opacity(0.75)),
+            axis: .vertical
+        )
+        .focused(editing, equals: bookmark.id)
+        .submitLabel(.done)
+        .accessibilityIdentifier("bookmarkNoteField")
+        .onChange(of: note) {
+            // Return ends editing instead of starting a new line.
+            if note.contains("\n") {
+                note = note.replacingOccurrences(of: "\n", with: "")
+                editing.wrappedValue = nil
+            }
+        }
+    }
+
+    private var transcriptButton: some View {
+        Button {
+            withAnimation(.snappy) { showsTranscript.toggle() }
+        } label: {
+            Image(systemName: "chevron.down")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .rotationEffect(.degrees(showsTranscript ? 180 : 0))
+                .frame(minWidth: 28, minHeight: 28)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(showsTranscript ? "Hide transcript" : "Show transcript")
+        .accessibilityIdentifier("bookmarkTranscriptToggle")
     }
 
     private func play() {
@@ -242,6 +282,11 @@ private struct BookmarkRow: View {
 
     private func save() {
         let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Nothing typed: show any note written meanwhile instead of saving over it.
+        guard text != noteBeforeEditing.trimmingCharacters(in: .whitespacesAndNewlines) else {
+            note = bookmark.note
+            return
+        }
         guard text != bookmark.note else { return }
         Task { await model.change(.bookmarks) { try await model.library.setNote(text, for: bookmark.id) } }
     }
