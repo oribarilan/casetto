@@ -92,3 +92,5 @@ To do the same from your Mac, set `ASC_KEY_PATH`, `ASC_KEY_ID` and `ASC_ISSUER_I
 - `AGENTS.md` lists the rules the code follows, written for coding agents and useful for people too.
 - `CHANGELOG.md` is what the app shows in What's New.
 - `docs/` is the website, a single page that GitHub Pages serves from main.
+- `teaser/` is the teaser video, played by an HTML twin of the app. Run `swift teaser/assets.swift` once, open `teaser/index.html` through a local web server to preview, and run `teaser/export.py` (Playwright for Python and ffmpeg) to render the MP4.
+  The website's copy comes from that MP4: `ffmpeg -i teaser/out/casterr-teaser.mp4 -vf "scale=720:1280:flags=lanczos,fps=30" -c:v libx264 -pix_fmt yuv420p -crf 26 -preset slow -movflags +faststart -an docs/videos/casterr-teaser.mp4`, and the poster is a frame from the end card in `docs/images/teaser-poster.jpg`.

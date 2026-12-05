@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Renders the teaser frame by frame into a silent 1080x1920 MP4.
+
+    teaser/export.py                           the whole teaser at 60 fps
+    teaser/export.py --from 7 --to 16 --fps 30 a quick check of one part
+
+Needs Google Chrome, ffmpeg, and Playwright for Python (pip install playwright, no browser download).
+Run `swift teaser/assets.swift` first. The video goes to teaser/out/.
+"""
+
+import argparse
+import functools
+import http.server
+import math
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+TEASER = Path(__file__).resolve().parent
+OUT = TEASER / "out"
+
+
+def serve():
+    handler = functools.partial(QuietHandler, directory=str(TEASER))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--fps", type=int, default=60)
+    parser.add_argument("--from", dest="start", type=float, default=0.0, help="start time in seconds")
+    parser.add_argument("--to", dest="end", type=float, help="end time in seconds (default: the end)")
+    parser.add_argument("--output", type=Path, help="default: teaser/out/casterr-teaser.mp4, or a name with the times")
+    args = parser.parse_args()
+
+    if not (TEASER / "assets" / "SFNSRounded.ttf").exists():
+        sys.exit("export.py: run `swift teaser/assets.swift` first")
+
+    server = serve()
+    OUT.mkdir(exist_ok=True)
+    try:
+        with sync_playwright() as playwright:
+            # GPU rasterization reuses text drawn at other scales, so the same time could render differently
+            # depending on the frames before it. Software rasterization is exact.
+            browser = playwright.chromium.launch(channel="chrome", args=["--disable-gpu"])
+            page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
+            page.goto(f"http://127.0.0.1:{server.server_port}/index.html?export", wait_until="networkidle")
+            page.evaluate("teaser.ready")
+            duration = page.evaluate("teaser.duration")
+            end = min(args.end if args.end is not None else duration, duration)
+            frames = math.floor((end - args.start) * args.fps + 1e-9)
+            if frames <= 0:
+                sys.exit("export.py: nothing to render in that range")
+
+            whole = args.start == 0 and end == duration and args.fps == 60
+            name = "casterr-teaser.mp4" if whole else f"casterr-teaser-{args.start:g}-{end:g}-{args.fps}fps.mp4"
+            output = args.output or OUT / name
+            ffmpeg = subprocess.Popen(
+                ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(args.fps), "-i", "-",
+                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow",
+                 "-movflags", "+faststart", str(output)],
+                stdin=subprocess.PIPE,
+            )
+            for n in range(frames):
+                page.evaluate("t => teaser.seek(t)", args.start + n / args.fps)
+                ffmpeg.stdin.write(page.screenshot(type="png"))
+                if n % args.fps == 0:
+                    print(f"\r{n}/{frames} frames", end="", flush=True)
+            ffmpeg.stdin.close()
+            if ffmpeg.wait() != 0:
+                sys.exit("export.py: ffmpeg failed")
+            browser.close()
+    finally:
+        server.shutdown()
+    print(f"\r{frames} frames, {frames / args.fps:.2f} s: {output}")
+
+
+if __name__ == "__main__":
+    main()

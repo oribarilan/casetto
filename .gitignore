@@ -46,3 +46,7 @@ DerivedData/
 
 # Python bytecode
 __pycache__/
+
+# Teaser assets that belong to Apple and the publishers, and rendered output
+teaser/assets/
+teaser/out/
