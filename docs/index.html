@@ -48,7 +48,7 @@
   img { display: block; max-width: 100%; height: auto; }
   a { color: var(--accent); }
 
-  .hero { text-align: center; padding: 56px 0 40px; }
+  .hero { text-align: center; padding: 56px 0 56px; }
   .hero img { width: 128px; margin: 0 auto 20px; filter: drop-shadow(var(--shadow)); }
   h1 { font-size: 3rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
   .tagline { font-size: 1.5rem; font-weight: 700; margin: 0; }
@@ -61,6 +61,17 @@
     color: var(--on-button);
     font-weight: 700;
     font-size: 1.05rem;
+  }
+
+  .teaser {
+    display: block;
+    width: min(340px, 100%);
+    aspect-ratio: 9 / 16;
+    height: auto;
+    margin: 36px auto 0;
+    border-radius: 28px;
+    background: #FFF4EC;
+    box-shadow: var(--shadow);
   }
 
   .shots {
@@ -119,6 +130,7 @@
     <p class="tagline">Podcasts, not homework.</p>
     <p class="subline">Guilt-free, private, and open source.</p>
     <span class="store">Coming soon to the App Store</span>
+    <video class="teaser" src="videos/casterr-teaser.mp4" poster="images/teaser-poster.jpg" width="720" height="1280" muted autoplay loop playsinline controls preload="metadata" aria-label="A 33-second Casterr teaser: new episodes split into the Queue and the Inbox, untouched episodes leave on their own, Back a Beat, and bookmark notes"></video>
   </header>
 
   <section class="shots" aria-label="Screenshots">

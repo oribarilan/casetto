@@ -9,7 +9,7 @@
 ## 2. Docs and hosting
 
 - [x] 2.1 `AGENTS.md`: a short rule that `docs/` is the website, its "What it does" paragraphs and App Store link follow the README in the same commit, and it loads nothing from other sites. `CONTRIBUTING.md`: one line on where the site lives. Verify: both files read correctly and use no em dashes.
-- [ ] 2.2 After the listener asks, turn on GitHub Pages for main, `/docs`. Verify: `gh api repos/oribarilan/casterr/pages` shows the source, and `oribarilan.github.io/casterr` loads the page.
+- [x] 2.2 After the listener asks, turn on GitHub Pages for main, `/docs`. Verify: `gh api repos/oribarilan/casterr/pages` shows the source, and `oribarilan.github.io/casterr` loads the page.
 
 ## Workflow follow-up
 
