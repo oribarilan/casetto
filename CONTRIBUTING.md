@@ -91,3 +91,4 @@ To do the same from your Mac, set `ASC_KEY_PATH`, `ASC_KEY_ID` and `ASC_ISSUER_I
 - `openspec/` holds a spec for every behavior and the history of each change.
 - `AGENTS.md` lists the rules the code follows, written for coding agents and useful for people too.
 - `CHANGELOG.md` is what the app shows in What's New.
+- `docs/` is the website, a single page that GitHub Pages serves from main.

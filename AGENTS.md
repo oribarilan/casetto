@@ -92,4 +92,8 @@ Do not change the version or `CHANGELOG.md` when a commit changes only specs, th
 
 A GitHub Release with the tag `v` and the version (for example `v1.1`) sends that version to App Review. The release workflow (`.github/workflows/release.yml`) builds, uploads and submits the app. A release is public and goes to Apple. Do not publish a release, push a release tag, or run `scripts/submit.py <version> <build>` unless the user tells you to. You can run `scripts/submit.py <version> --check`, because it changes nothing.
 
+## Website
+
+`docs/` is the website, one page that GitHub Pages serves from main. When you change the "What it does" paragraphs or the App Store link in `README.md`, make the same change in `docs/index.html` in the same commit. The page must not load anything from other sites: no JavaScript, no web fonts, no analytics, and no images or styles from another address.
+
 The code is licensed under MPL-2.0.

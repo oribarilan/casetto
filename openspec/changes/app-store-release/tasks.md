@@ -3,8 +3,8 @@
 ## 1. Listener setup (one time)
 
 - [x] 1.1 In App Store Connect, Users and Access, Integrations, Team Keys: make a key with Admin access, save its `.p8` in `~/.private_keys/`, and put its ID in `~/.private_keys/casterr-asc.env`. Keep the old key until a dry run passes.
-- [ ] 1.2 In App Store Connect, fill in the 1.0 listing: subtitle, description, keywords, at least one iPhone screenshot at 1206x2622 (the UI test snapshots are this size), category, age rating, support URL (the GitHub repository), privacy policy URL (`PRIVACY.md` on GitHub), and the review contact. Answer App Privacy with "Data Not Collected".
-- [ ] 1.3 Deploy the CloudKit schema to production (the first Launch fixes device check).
+- [x] 1.2 In App Store Connect, fill in the 1.0 listing: subtitle, description, keywords, at least one iPhone screenshot at 1206x2622 (the UI test snapshots are this size), category, age rating, support URL (the GitHub repository), privacy policy URL (`PRIVACY.md` on GitHub), and the review contact. Answer App Privacy with "Data Not Collected".
+- [x] 1.3 Deploy the CloudKit schema to production (the first Launch fixes device check).
 - [x] 1.4 In the GitHub repository settings, add the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` (the `.p8` text), and the variable `DEVELOPMENT_TEAM`.
 
 ## 2. Scripts and workflow
@@ -22,5 +22,5 @@
 
 ## 4. First release
 
-- [ ] 4.1 When the listener asks, publish the `v1.0` GitHub Release and watch the workflow. Fix anything it shows.
+- [x] 4.1 When the listener asks, publish the `v1.0` GitHub Release and watch the workflow. Fix anything it shows.
 - [ ] 4.2 After Apple approves 1.0, change the README's "coming to the App Store" line to the App Store link.

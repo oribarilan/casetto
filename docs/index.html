@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casterr: Podcasts, not homework.</title>
+<meta name="description" content="Casterr is a guilt-free, private, open source podcast app for iPhone.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFF4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<style>
+  :root {
+    --bg: #FFF4EC;
+    --card: #FFFFFF;
+    --text: #2A1A12;
+    --muted: #6B5446;
+    --accent: #C2410C;
+    --button: #FF5A1F;
+    --on-button: #3A1405;
+    --line: rgba(58, 20, 5, 0.12);
+    --shadow: 0 12px 32px rgba(58, 20, 5, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17110E;
+      --card: #241A15;
+      --text: #FFF4EC;
+      --muted: #D4C1B5;
+      --accent: #FF8A5C;
+      --button: #FF7A45;
+      --on-button: #3A1405;
+      --line: rgba(255, 244, 236, 0.12);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 20px;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.5 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main, footer { max-width: 820px; margin: 0 auto; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--accent); }
+
+  .hero { text-align: center; padding: 56px 0 40px; }
+  .hero img { width: 128px; margin: 0 auto 20px; filter: drop-shadow(var(--shadow)); }
+  h1 { font-size: 3rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .tagline { font-size: 1.5rem; font-weight: 700; margin: 0; }
+  .subline { font-size: 1.15rem; color: var(--muted); margin: 4px 0 28px; }
+  .store {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: var(--button);
+    color: var(--on-button);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .shots img {
+    width: 100%;
+    border-radius: 9% / 4.2%;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  h2 { font-size: 1.75rem; text-align: center; margin: 72px 0 24px; }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .features p {
+    margin: 0;
+    padding: 20px 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  .features strong { display: block; color: var(--accent); font-size: 1.1rem; margin-bottom: 4px; }
+
+  footer {
+    margin-top: 72px;
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-bottom: 8px; }
+
+  @media (max-width: 480px) {
+    .hero { padding: 40px 0 32px; }
+    .hero img { width: 104px; }
+    h1 { font-size: 2.4rem; }
+    .tagline { font-size: 1.3rem; }
+    .shots { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="images/icon.png" width="128" height="128" alt="Casterr's app icon, a cassette tape with eyes">
+    <h1>Casterr</h1>
+    <p class="tagline">Podcasts, not homework.</p>
+    <p class="subline">Guilt-free, private, and open source.</p>
+    <span class="store">Coming soon to the App Store</span>
+  </header>
+
+  <section class="shots" aria-label="Screenshots">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="images/inbox-dark.png">
+      <img src="images/inbox.png" width="600" height="1304" alt="The Inbox, with new episodes waiting">
+    </picture>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="images/queue-dark.png">
+      <img src="images/queue.png" width="600" height="1304" alt="The Queue, with the episode playing at the top">
+    </picture>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="images/now-playing-dark.png">
+      <img src="images/now-playing.png" width="600" height="1304" alt="Now Playing, tinted by the show's artwork">
+    </picture>
+  </section>
+
+  <h2>What it does</h2>
+  <section class="features">
+    <p><strong>Ready when you are.</strong> Shows you love land in your Queue. The rest wait in your Inbox and quietly leave if you pass, and when Casterr spots a habit it suggests a rule you can take or leave.</p>
+    <p><strong>Easy on the ears.</strong> Back a Beat, voice boost, per-show speed, chapters, and a sleep timer that can stop at the end of an episode.</p>
+    <p><strong>Bookmarks and notes.</strong> Save the moments worth keeping, add a note, and send them to Obsidian, Notes, or anywhere Markdown goes.</p>
+    <p><strong>Yours, really.</strong> No account, no ads, no tracking, and no server between you and your shows. The code is open, so you can check.</p>
+    <p><strong>Plays well with others.</strong> Bring your shows from any app with OPML, sideload your own audio files, and share clips from shows you follow.</p>
+  </section>
+</main>
+
+<footer>
+  <nav>
+    <a href="https://github.com/oribarilan/casterr">GitHub</a>
+    <a href="https://github.com/oribarilan/casterr/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/oribarilan/casterr/issues">Support</a>
+    <a href="https://github.com/oribarilan/casterr/blob/main/LICENSE">MPL-2.0 license</a>
+  </nav>
+  <p>Casterr is free software under the Mozilla Public License 2.0.</p>
+</footer>
+</body>
+</html>
