@@ -18,4 +18,4 @@ Casterr keeps Apple's freeze and crash reports on your iPhone. They go somewhere
 
 ## Questions
 
-Open an issue at [github.com/oribarilan/casetto](https://github.com/oribarilan/casetto/issues).
+Open an issue at [github.com/oribarilan/casterr](https://github.com/oribarilan/casterr/issues).
